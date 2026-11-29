@@ -148,7 +148,7 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 .key.in::after{content:"";position:absolute;inset:5px 7px;border:2px solid var(--red);border-radius:50% 42% 55% 40%;transform:rotate(-8deg)}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .act{height:52px;border:0;background:var(--key);color:var(--ink);font-family:var(--f-title);font-size:.95rem;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px}
-.act.spell{background:var(--note);color:var(--note-ink)}
+.act.main{background:var(--note);color:var(--note-ink)}
 .act small{font-family:var(--f-hand);font-size:.95rem}
 .act .cd{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(-45deg,var(--dry) 0 3px,transparent 3px 7px);pointer-events:none}
 .act.cooling,.act.empty{color:var(--pencil)}
@@ -281,8 +281,8 @@ b.red{font-weight:400;letter-spacing:.08em}
 
   <div class="kb" id="kb"></div>
   <div class="actions">
-    <button class="act sk" id="solveBtn"><span id="solveLbl">Solve</span><i class="cd"></i></button>
-    <button class="act spell sk" id="spellBtn"><span id="spellLbl">Spell</span><small id="spellCost">1 ink</small><i class="cd"></i></button>
+    <button class="act sk" id="spellBtn"><span id="spellLbl">Spell</span><small id="spellCost">1 ink</small><i class="cd"></i></button>
+    <button class="act main sk" id="solveBtn"><span id="solveLbl">Solve</span><i class="cd"></i></button>
   </div>
 
   <div class="slash" id="slash"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 20 Q40 45 70 82"/><path d="M30 14 Q52 40 82 74"/><path d="M42 10 Q62 34 90 62"/></svg></div>
@@ -771,6 +771,8 @@ function renderTimers() {
   $("#spellBtn").classList.toggle("cooling", S.cd > 0);
   $("#spellBtn").classList.toggle("empty", !S.casting && S.ink < 1);
   $("#solveLbl").textContent = S.casting ? "Fizzle" : "Solve";
+  $("#solveBtn").classList.toggle("main", !S.casting);
+  $("#spellBtn").classList.toggle("main", S.casting);
   $("#spellLbl").textContent = S.casting ? "Cast" : "Spell";
   $("#spellCost").textContent = S.casting ? "" : S.ink < 1 ? "no ink" : "1 ink";
   $("#regen").style.width = (S.ink >= MAX_INK ? 0 : (S.regen / INK_EVERY) * 100) + "%";
