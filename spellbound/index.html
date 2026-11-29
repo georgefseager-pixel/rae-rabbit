@@ -255,6 +255,7 @@ const $ = s => document.querySelector(s);
 const MAX_HEARTS = 5, START_INK = 3, MAX_INK = 5;
 const INK_EVERY = 15;      // seconds to refill one ink
 const COOLDOWN = 3;        // seconds the quill needs after every action
+const WRONG_SOLVE = 7;     // seconds the quill is stuck after a wrong guess
 const MIN_SPELL = 4;       // spell words need at least this many letters
 
 /* ---------- foes: true name, clue, attack rhythm, doodle ---------- */
@@ -441,7 +442,7 @@ function renderTimers() {
   $("#atkFill").style.width = `calc(${(S.atk / f.every) * 100}% - 6px)`;
   $("#atkSec").textContent = Math.ceil(left) + "s";
   $("#atk").classList.toggle("hot", left < 2.5);
-  const cdPct = S.cd > 0 ? (S.cd / COOLDOWN) * 100 : 0;
+  const cdPct = S.cd > 0 ? (S.cd / (S.cdMax || COOLDOWN)) * 100 : 0;
   document.querySelectorAll(".act .cd").forEach(el => el.style.width = cdPct + "%");
   $("#solveBtn").classList.toggle("cooling", S.cd > 0);
   $("#spellBtn").classList.toggle("cooling", S.cd > 0);
@@ -460,7 +461,7 @@ function startCard() {
     <h1>Spellbound</h1>
     <p class="lead">Every monster hides a True Name. Write it and it's banished.</p>
     <ul class="how">
-      <li data-n="1"><span><b>Solve</b>: write your guess at the name. Wrong guesses waste the action.</span></li>
+      <li data-n="1"><span><b>Solve</b>: write your guess at the name. A wrong guess jams your quill for ${WRONG_SOLVE} seconds.</span></li>
       <li data-n="2"><span><b>Spell</b>: commit to casting and a random rule appears. Write any real word that fits it and press <b>Cast</b>. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name.</span></li>
       <li data-n="3"><span>Once you've pressed Spell there's no backing out. A word that breaks the rule, isn't a real word, or was already used this run is wasted, and so is a spell you <b>Fizzle</b>.</span></li>
       <li data-n="4"><span>After every action your quill needs ${COOLDOWN} seconds. The monster attacks on its own timer, so think fast.</span></li>
@@ -565,6 +566,7 @@ function attack() {
 }
 
 /* ---------- actions ---------- */
+function setCd(t) { S.cd = S.cdMax = t; }
 function blocked() {
   if (!S.live || S.paused) return true;
   if (S.cd > 0) { say("Your quill is still drying…"); return true; }
@@ -579,9 +581,9 @@ function doSolve() {
   const w = S.input;
   if (!w) return say("Write your guess first.");
   if (w.length !== S.name.length) return say(`Its name has ${S.name.length} letters, not ${w.length}.`);
-  S.cd = COOLDOWN;
-  if (w === S.name) return banish("solve");
-  wasted(`${UP(w)} isn't its name. Action wasted.`);
+  if (w === S.name) { setCd(COOLDOWN); return banish("solve"); }
+  setCd(WRONG_SOLVE);
+  wasted(`${UP(w)} isn't its name! Your quill is stuck for ${WRONG_SOLVE} seconds.`);
 }
 function endSpell() { S.casting = false; S.rule = null; renderRule(); }
 function commitSpell() {
@@ -593,7 +595,7 @@ function commitSpell() {
 }
 function fizzle() {
   if (!S.live || S.paused || !S.casting) return;
-  endSpell(); S.cd = COOLDOWN; S.input = ""; renderEntry();
+  endSpell(); setCd(COOLDOWN); S.input = ""; renderEntry();
   wasted("Your spell fizzled. Action wasted.");
 }
 function doSpell() {
@@ -602,7 +604,7 @@ function doSpell() {
   const w = S.input;
   if (!w) return say("Write a word that fits the rule first.");
   const rule = S.rule;
-  endSpell(); S.cd = COOLDOWN; S.input = ""; renderEntry();
+  endSpell(); setCd(COOLDOWN); S.input = ""; renderEntry();
   if (w.length < MIN_SPELL) return wasted(`Spells need at least ${MIN_SPELL} letters. Wasted.`);
   const bad = rule.parts.findIndex(p => !p.f(w));
   if (bad >= 0) return wasted(`${UP(w)} breaks the rule: ${rule.parts[bad].t.replace(/<[^>]+>/g, "")}. Wasted.`);
