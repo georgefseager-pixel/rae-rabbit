@@ -204,6 +204,8 @@ b.red{font-weight:400;letter-spacing:.08em}
 .theme-info .btn{min-height:40px;margin-top:6px;font-size:.8rem;padding:4px 10px}
 .badge{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50% 46% 52% 48%;background:var(--red);color:var(--paper);font-family:var(--f-hand);font-size:1.05rem;line-height:24px;text-align:center;transform:rotate(-8deg);box-shadow:1px 2px 0 var(--shade);z-index:1}
 .btn{position:relative}
+.badge.inline{position:relative;top:-1px;left:0;display:inline-block;width:20px;height:20px;line-height:20px;font-size:.9rem;margin-right:6px;vertical-align:middle}
+.ach li .badge.inline{display:inline-block}
 .rec-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 14px}
 .rec-stats div{display:flex;flex-direction:column;line-height:1.15}
 .rec-stats b{font-family:var(--f-hand);font-weight:400;font-size:1.7rem;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
@@ -1004,7 +1006,7 @@ function unlock(id, silent = false) {
   if (got[id]) return;
   got[id] = dayKey(); store.set("ach", got); earn(ACH_INK);
   const a = ACH.find(x => x.id === id);
-  if (!silent && a) { toastQ.push(a); nextToast(); store.set("achNew", true); }
+  if (!silent && a) { toastQ.push(a); nextToast(); store.set("achNew", true); store.set("achUnseen", [...store.get("achUnseen", []), id]); }
 }
 function nextToast() {
   if (toastOn || !toastQ.length) return;
@@ -1036,7 +1038,8 @@ function syncAch(silent = false) {
   if (st.spells >= 50) u("spells-50");
 }
 function records() {
-  store.set("achNew", false);
+  const fresh = store.get("achUnseen", []);   // marked with ! this visit, then cleared
+  store.set("achNew", false); store.set("achUnseen", []);
   const st = statsGet(), dt = dailyTotals(), got = store.get("ach", {});
   const n = ACH.filter(a => got[a.id]).length;
   showCard(`
@@ -1050,9 +1053,10 @@ function records() {
       <div><b>${st.spells}</b><span>Spells cast</span></div>
     </div>
     <h3 class="rec-h">Achievements <span>${n} of ${ACH.length}</span></h3>
-    <ul class="ach">${ACH.map(a => `<li class="${got[a.id] ? "got" : ""}"><span class="seal${got[a.id] ? " on" : ""}" aria-hidden="true">${got[a.id] ? "✓" : ""}</span><span><b>${a.name}</b>${a.desc}${got[a.id] ? `<small>Unlocked ${fmtDate(got[a.id])}</small>` : ""}</span></li>`).join("")}</ul>
+    <ul class="ach">${ACH.map(a => `<li class="${got[a.id] ? "got" : ""}"><span class="seal${got[a.id] ? " on" : ""}" aria-hidden="true">${got[a.id] ? "✓" : ""}</span><span><b>${fresh.includes(a.id) ? '<span class="badge inline" aria-label="New">!</span>' : ""}${a.name}</b>${a.desc}${got[a.id] ? `<small>Unlocked ${fmtDate(got[a.id])}</small>` : ""}</span></li>`).join("")}</ul>
     <button class="btn plain" id="menuBtn">Back to menu</button>
   `);
+  const first = document.querySelector(".ach .badge"); if (first) first.closest("li").scrollIntoView({block:"center"});
   $("#menuBtn").onclick = menu;
 }
 
