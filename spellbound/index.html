@@ -427,14 +427,14 @@ const STARTS = "bcdfghlmnprstw".split("");
 const ENDS = "er ly ed ing ic age ant ent ous ish ness ful ion ard ow me k y st ch se le ity al ive ure th ft mp nd ght".split(" ");
 const CHUNKS = "ard oun igh ack old ain ear ock ung ant ell ink orn ast ide ump ess oat ire umb ive one ist own arm ust ead".split(" ");
 const RARE = "kvwyzxjbpfgmh".split("");
-const PAIRS = "bcdfghklmnprstvwy".split("");
+const PAIRS = "bcdfghklmnprst".split("");
 
 const MAKERS = {
   len: [
-    () => { const n = pick([6,7,8]); return {t:`At least ${n} letters`, f:w => w.length >= n}; },
-    () => { const n = pick([5,6,7]); return {t:`Exactly ${n} letters`, f:w => w.length === n}; },
-    () => { const n = S.name.length; return {t:`Same length as the True Name (${n})`, f:w => w.length === n}; },
-    () => { const l = S.lastSpell; if (!l) return null; return {t:`Longer than your last spell, <b>${UP(l)}</b>`, f:w => w.length > l.length}; },
+    () => { const n = pick([5,6]); return {t:`At least ${n} letters`, f:w => w.length >= n}; },
+    () => { const n = pick([4,5,6]); return {t:`Exactly ${n} letters`, f:w => w.length === n}; },
+    () => { const n = S.name.length; if (n > 6) return null; return {t:`Same length as the True Name (${n})`, f:w => w.length === n}; },
+    () => { const l = S.lastSpell; if (!l || l.length > 5) return null; return {t:`Longer than your last spell, <b>${UP(l)}</b>`, f:w => w.length > l.length}; },
   ],
   start: [
     () => { const b = pick(BIGRAMS); return {t:`Starts with <b>${UP(b)}</b>`, f:w => w.startsWith(b)}; },
@@ -455,7 +455,6 @@ const MAKERS = {
     () => { const v = pick("aeiou".split("")); return {t:`<b>${UP(v)}</b> is its only vowel`, f:w => { let has = false; for (const c of w) if (VOW.has(c)) { if (c !== v) return false; has = true; } return has; }}; },
     () => ({t:"No letter used twice", f:w => new Set(w).size === w.length}),
     () => ({t:"Exactly 2 vowels", f:w => vowels(w) === 2}),
-    () => ({t:"Letters in alphabetical order, like FIRST", f:w => { for (let i = 1; i < w.length; i++) if (w[i] < w[i-1]) return false; return true; }}),
     () => { if (S.out.size < 3) return null; const o = new Set(S.out); return {t:"No crossed-out letters", f:w => { for (const c of w) if (o.has(c)) return false; return true; }}; },
   ],
   rack: [
@@ -469,8 +468,9 @@ const MAKERS = {
 const CAT_POOL = ["len","len","start","start","end","has","has","limit","limit","rack"];
 
 function makeRule() {
-  const three = S.foeN >= 4;                     // later foes get three-part rules
-  const lo = three ? 6 : 10, hi = three ? 220 : 320;
+  // A rule is only offered if plenty of everyday words fit it. Three-part rules arrive from the 8th foe.
+  const three = S.foeN >= 7;
+  const lo = three ? 40 : 80, hi = three ? 500 : 900;
   let lastTry = null;
   for (let attempt = 0; attempt < 500; attempt++) {
     const cats = [];
