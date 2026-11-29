@@ -181,6 +181,16 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 b.red{font-weight:400;letter-spacing:.08em}
 .menu{display:grid;gap:2px;margin:4px 0 10px}
 .arc{display:grid;gap:2px;margin:4px 0 6px}
+.pot{width:1em;height:1.15em;vertical-align:-.15em;color:var(--ink)}
+.wallet{display:flex;align-items:center;gap:8px;margin:2px 0 14px}
+.wallet .pot{width:28px;height:32px}
+.wallet b{font-weight:400;font-size:2.2rem;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.wallet span{color:var(--pencil)}
+.shelf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.slot-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:86px;padding:10px;color:var(--pencil);background:var(--key)}
+.slot-item::before{border-style:dashed;border-width:1.5px}
+.slot-item b{font-family:var(--f-title);font-weight:400;font-size:.9rem;color:var(--ink)}
+.earned{font-size:1.15rem;color:var(--ink)}
 .badge{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50% 46% 52% 48%;background:var(--red);color:var(--paper);font-family:var(--f-hand);font-size:1.05rem;line-height:24px;text-align:center;transform:rotate(-8deg);box-shadow:1px 2px 0 var(--shade);z-index:1}
 .btn{position:relative}
 .rec-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 14px}
@@ -812,7 +822,9 @@ function menu() {
         : rec
         ? `<button class="btn alt sk done" id="dailyBtn"><span class="stamp">Done today</span>Daily Run #${dailyNum(today)}<small>${today.title} · ${rec.won ? "you won" : "you fell"}. Tap to see your result.</small><small class="next-run"></small></button>`
         : `<button class="btn sk" id="dailyBtn">Daily Run #${dailyNum(today)}<small>${today.title} · not played yet</small></button>`}
-      ${tutDone() ? "" : `<button class="btn alt sk" id="storyBtn"><span class="badge" aria-label="New">!</span>Tutorial<small>Learn the ropes with Mothwick</small></button>`}
+      ${tutDone()
+        ? `<button class="btn alt sk" id="shopBtn">${store.get("shopSeen", false) ? "" : '<span class="badge" aria-label="New">!</span>'}Store<small>You have ${wallet()} ink to spend</small></button>`
+        : `<button class="btn alt sk" id="storyBtn"><span class="badge" aria-label="New">!</span>Tutorial<small>Learn the ropes with Mothwick</small></button>`}
       <button class="btn alt sk" id="practiceBtn">Endless<small>Familiar monsters, for as long as you last</small></button>
       <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}${tutDone() ? " · the Tutorial" : ""}</small></button>
       <button class="btn alt sk" id="recordsBtn">${store.get("achNew", false) ? '<span class="badge" aria-label="New">!</span>' : ""}Records<small>${ACH.filter(a => store.get("ach", {})[a.id]).length} of ${ACH.length} achievements</small></button>
@@ -823,7 +835,7 @@ function menu() {
   `);
   if (today) $("#dailyBtn").onclick = () => rec ? dailyResult(today, false) : startDaily(today);
   menuDay = dayKey(); tickNextRun();
-  if (!tutDone()) $("#storyBtn").onclick = tutorialStart;
+  if (!tutDone()) $("#storyBtn").onclick = tutorialStart; else $("#shopBtn").onclick = shop;
   $("#practiceBtn").onclick = () => startRun("practice");
   $("#archiveBtn").onclick = archive;
   $("#recordsBtn").onclick = records;
@@ -886,6 +898,26 @@ function pause() {
   };
 }
 
+/* ---------- ink: the currency you earn from Daily Runs and achievements ---------- */
+const ACH_INK = 20;
+const wallet = () => store.get("wallet", 0);
+function earn(n) { if (n > 0) store.set("wallet", wallet() + n); }
+const POT = '<svg class="pot" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8c2.8 4.6 6.3 8 6.3 12a6.3 6.3 0 0 1-12.6 0c0-4 3.5-7.4 6.3-12z" fill="currentColor"/></svg>';
+function shop() {
+  store.set("shopSeen", true);
+  showCard(`
+    <h2>The Store</h2>
+    <p class="lead">Mothwick's cousin is still unpacking the shelves.</p>
+    <div class="wallet">${POT}<b>${wallet()}</b><span>ink to spend</span></div>
+    <div class="shelf">
+      ${["Quills", "Inks", "Charms", "Bookmarks"].map(x => `<div class="slot-item sk"><b>${x}</b><span>Coming soon</span></div>`).join("")}
+    </div>
+    <p class="small">Earn ink by playing Daily Runs (the further you get, the more you earn, with a bonus for winning without losing a heart) and by unlocking achievements (${ACH_INK} ink each).</p>
+    <button class="btn plain" id="menuBtn">Back to menu</button>
+  `);
+  $("#menuBtn").onclick = menu;
+}
+
 /* ---------- records: lifetime stats and achievements (kept in this browser) ---------- */
 const ACH = [
   {id:"named",       name:"A Fresh Name",        desc:"Write your name in the register."},
@@ -923,7 +955,7 @@ let toastQ = [], toastOn = false;
 function unlock(id, silent = false) {
   const got = store.get("ach", {});
   if (got[id]) return;
-  got[id] = dayKey(); store.set("ach", got);
+  got[id] = dayKey(); store.set("ach", got); earn(ACH_INK);
   const a = ACH.find(x => x.id === id);
   if (!silent && a) { toastQ.push(a); nextToast(); store.set("achNew", true); }
 }
@@ -931,7 +963,7 @@ function nextToast() {
   if (toastOn || !toastQ.length) return;
   const a = toastQ.shift(), t = $("#toast");
   toastOn = true;
-  t.innerHTML = `<span class="seal on" aria-hidden="true">✓</span><span><small>Achievement unlocked</small>${a.name}</span>`;
+  t.innerHTML = `<span class="seal on" aria-hidden="true">✓</span><span><small>Achievement unlocked · +${ACH_INK} ink</small>${a.name}</span>`;
   t.hidden = false; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
   setTimeout(() => { t.hidden = true; toastOn = false; nextToast(); }, 3200);
 }
@@ -1106,6 +1138,11 @@ function bossPhase() {
   const [w, c] = b.phases[S.phase];
   setupWord(w, c);
 }
+// 5 per monster, 10 per boss name, 20 for winning, 15 more for winning without losing a heart (up to 90)
+function dailyInk(won) {
+  const foes = S.isBoss ? S.day.foes.length : S.log.length, names = S.isBoss ? (won ? 3 : S.phase) : 0;
+  return foes * 5 + names * 10 + (won ? 20 : 0) + (won && !S.damaged ? 15 : 0);
+}
 function finishDaily(won) {
   const day = S.day, key = runKey(day);
   if (store.get(key, null)) return;                       // one attempt per run
@@ -1113,7 +1150,8 @@ function finishDaily(won) {
   if (!won) row.push("🟥");
   while (row.length < total) row.push("⬜");
   store.set(key, {won, row:row.slice(0, day.foes.length).join("") + " 👑 " + row.slice(day.foes.length).join(""),
-    spells:S.spellsTotal, time:Math.round(S.runTime), hearts:S.hearts, foe:S.foe.n, name:S.name, boss:S.isBoss, phase:S.phase, damaged:S.damaged});
+    spells:S.spellsTotal, time:Math.round(S.runTime), hearts:S.hearts, foe:S.foe.n, name:S.name, boss:S.isBoss, phase:S.phase, damaged:S.damaged, ink:dailyInk(won)});
+  earn(dailyInk(won));
   if (day.date === dayKey()) {
     const s = store.get("streak", null), today = day.date;
     const count = !s ? 1 : s.last === today ? s.count : s.last === yesterdayKey() ? s.count + 1 : 1;
@@ -1140,6 +1178,7 @@ function dailyResult(day, fresh) {
     <div class="emoji-row" aria-label="One mark per foe, then the boss's three names">${r.row}</div>
     <p class="small">🟩 no spells · 🟨 used spells · 🟥 where you fell · 👑 the boss</p>
     <p>${outcome}.</p>
+    ${r.ink ? `<p class="earned">${POT} +${r.ink} ink earned</p>` : ""}
     <div class="stats"><span>${r.spells} spell${r.spells === 1 ? "" : "s"}</span><span>${mins}m ${secs}s</span>${isToday ? `<span>Streak: ${streakNow()}</span>` : ""}</div>
     ${fresh && !r.won ? `<p>Its True Name was <b class="red">${UP(r.name)}</b>.</p>` : ""}
     ${r.won ? `<p class="small">${day.boss.n}'s names: <b class="red">${day.boss.phases.map(p => UP(p[0])).join(" · ")}</b></p>` : ""}
@@ -1651,6 +1690,7 @@ function paint(ctx, W, Hh, dpr, L, lunge, scrib) {
 
 /* ---------- boot ---------- */
 function boot() {
+  if (store.get("achPaid", null) === null) { earn(ACH_INK * Object.keys(store.get("ach", {})).length); store.set("achPaid", true); }
   syncAch(true);
   S.foe = FOES[0]; [S.name, S.clue] = S.foe.names[0]; S.rule = null; S.casting = false;
   renderAll(); renderTimers(); say("");
