@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body>
+<title>Spellbound</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Rock+Salt&display=swap">
+<style>
+/* Layout: one phone-sized notebook page. Foe doodle at the top, the word work in the middle, the quill (keyboard + actions) under your thumb. */
+:root{
+  --paper:#fbf8ef; --rule:#cdd9ec; --margin:#e9a7a2;
+  --ink:#24368f; --pencil:#676b78; --red:#c7352c;
+  --note:#fbe78c; --note-ink:#4b3d0e; --key:#fffdf7;
+  --shade:rgba(36,54,143,.16); --dry:rgba(36,54,143,.22);
+  --f-title:"Rock Salt","Comic Sans MS","Chalkboard SE",cursive;
+  --f-hand:"Patrick Hand","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;
+  --f-script:"Caveat","Comic Sans MS","Chalkboard SE",cursive;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#1c2130; --rule:#2a3350; --margin:#6e3a43;
+    --ink:#d3ddff; --pencil:#9aa2b6; --red:#ff7f70;
+    --note:#4a411d; --note-ink:#f7e7a6; --key:#242a3a;
+    --shade:rgba(0,0,0,.35); --dry:rgba(211,221,255,.2);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#1c2130; --rule:#2a3350; --margin:#6e3a43;
+  --ink:#d3ddff; --pencil:#9aa2b6; --red:#ff7f70;
+  --note:#4a411d; --note-ink:#f7e7a6; --key:#242a3a;
+  --shade:rgba(0,0,0,.35); --dry:rgba(211,221,255,.2);
+  color-scheme:dark;
+}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;box-sizing:border-box}
+body{
+  height:100%;margin:0;overflow:hidden;
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(90deg,transparent 0 9px,var(--margin) 9px 10.5px,transparent 10.5px),
+    repeating-linear-gradient(180deg,transparent 0 27px,var(--rule) 27px 28px);
+  color:var(--ink);font-family:var(--f-hand);font-size:17px;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  touch-action:manipulation;overscroll-behavior:none;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
+
+/* hand-drawn box: wobbly border on a pseudo element so text stays crisp */
+.sk{position:relative}
+.sk::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border:2px solid currentColor;
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+  filter:url(#wob);
+}
+
+.app{
+  position:relative;height:100%;max-width:520px;margin:0 auto;
+  display:flex;flex-direction:column;gap:6px;
+  padding-block:6px 8px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.app.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(-6px,2px) rotate(-.6deg)}40%{transform:translate(5px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+.hearts{display:flex;gap:1px}
+.hearts svg{width:23px;height:23px;display:block}
+.hearts .lost path.h{fill:none;stroke:var(--pencil)}
+.foe-count{font-family:var(--f-title);font-size:.72rem;color:var(--pencil);white-space:nowrap}
+.inkbox{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.drops{display:flex;gap:0}
+.drops svg{width:19px;height:21px;display:block}
+.regen{width:100%;height:3px;background:var(--shade);border-radius:2px;overflow:hidden}
+.regen i{display:block;height:100%;width:0;background:var(--ink)}
+.iconbtn{width:38px;height:34px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.iconbtn svg{width:22px;height:22px}
+
+/* foe */
+.foe{flex:1 1 auto;min-height:92px;display:flex;flex-direction:column;align-items:center}
+.stage{flex:1 1 auto;min-height:0;width:100%;position:relative}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.foe-name{font-family:var(--f-title);font-size:1rem;line-height:1.25;text-align:center}
+.atk{display:flex;align-items:center;gap:8px;width:100%;font-size:.95rem;color:var(--pencil);margin-top:2px}
+.atk-track{flex:1;height:13px;color:var(--ink)}
+.atk-fill{position:absolute;left:3px;top:3px;bottom:3px;width:0;max-width:calc(100% - 6px);
+  background:repeating-linear-gradient(-55deg,var(--red) 0 2px,transparent 2px 5px)}
+.atk.hot .atk-fill{animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+.atk-sec{min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+
+/* clue + name */
+.clue{font-family:var(--f-script);font-weight:700;font-size:1.45rem;line-height:1.05;text-align:center;margin:0;text-wrap:balance}
+.slots{display:flex;justify-content:center;gap:6px}
+.slot{flex:0 1 2.3rem;min-width:0;height:2.55rem;display:flex;align-items:flex-end;justify-content:center;
+  font-size:1.95rem;line-height:1;color:var(--red);position:relative;text-transform:uppercase}
+.slot::after{content:"";position:absolute;left:2px;right:2px;bottom:0;border-bottom:2.5px solid var(--ink);border-radius:50% 40% 60% 30%/4px}
+.slot b{font-weight:400;display:block;animation:write .5s ease-out}
+.slot.ghost b{color:var(--pencil)}
+@keyframes write{from{clip-path:inset(0 100% 0 0);transform:translateY(-3px)}to{clip-path:inset(0 0 0 0)}}
+
+/* spell rule sticky note */
+.note{background:var(--note);color:var(--note-ink);padding:7px 12px 8px;transform:rotate(-.6deg);box-shadow:2px 3px 0 var(--shade)}
+.note::before{border-width:1.5px;opacity:.6}
+.note-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:var(--f-title);font-size:.72rem}
+.note-head span{font-family:var(--f-hand);font-size:.95rem;opacity:.85}
+.note ul{list-style:none;margin:3px 0 0;padding:0;display:grid;gap:1px;font-size:1.1rem;line-height:1.22}
+.note li{display:flex;gap:8px;align-items:baseline}
+.note .box{width:14px;height:14px;flex:none;position:relative;top:2px;border:1.6px solid currentColor;border-radius:3px 5px 2px 4px}
+.note li.ok .box::after{content:"✓";position:absolute;left:0;top:-10px;font-size:1.3rem;color:var(--ink);line-height:1}
+.note li.bad{color:var(--red);animation:nudge .4s}
+@keyframes nudge{30%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+.note li b{font-weight:400;letter-spacing:.04em}
+
+.msg{min-height:1.25em;text-align:center;font-size:1.02rem;line-height:1.2;color:var(--pencil)}
+.msg.bad{color:var(--red)}
+.msg.good{color:var(--ink)}
+
+/* the word you are writing */
+.entry{height:44px;display:flex;align-items:center;justify-content:center;gap:1px;font-size:1.95rem;letter-spacing:.12em;text-transform:uppercase;position:relative}
+.entry::after{content:"";position:absolute;left:12%;right:12%;bottom:3px;border-bottom:1.5px dashed var(--pencil)}
+.entry .ph{font-size:1.1rem;letter-spacing:0;text-transform:none;color:var(--pencil)}
+.caret{width:2px;height:1.2em;background:var(--ink);animation:blink 1s steps(1) infinite;margin-left:2px}
+@keyframes blink{50%{opacity:0}}
+.entry.wrong{animation:nudge .4s}
+
+/* quill: keyboard and actions */
+.kb{display:grid;gap:6px}
+.row{display:flex;gap:5px;justify-content:center}
+.key{flex:1 1 0;max-width:44px;height:42px;padding:0;border:0;background:var(--key);color:var(--ink);font-size:1.3rem;text-transform:uppercase;position:relative}
+.key::before{border-width:1.5px}
+.key:active{transform:translateY(1px) rotate(-1deg)}
+.key.wide{flex:1.7 1 0;max-width:68px;font-size:1rem;text-transform:none}
+.key.out{color:var(--pencil)}
+.key.out span{opacity:.5}
+.key.out::after{content:"";position:absolute;left:20%;right:20%;top:50%;border-top:2px solid var(--red);transform:rotate(-28deg)}
+.key.in::after{content:"";position:absolute;inset:5px 7px;border:2px solid var(--red);border-radius:50% 42% 55% 40%;transform:rotate(-8deg)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{height:52px;border:0;background:var(--key);color:var(--ink);font-family:var(--f-title);font-size:.95rem;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px}
+.act.spell{background:var(--note);color:var(--note-ink)}
+.act small{font-family:var(--f-hand);font-size:.95rem}
+.act .cd{position:absolute;left:0;top:0;bottom:0;width:0;background:repeating-linear-gradient(-45deg,var(--dry) 0 3px,transparent 3px 7px);pointer-events:none}
+.act.cooling,.act.empty{color:var(--pencil)}
+
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  background-color:var(--paper);
+  background-image:repeating-linear-gradient(180deg,transparent 0 27px,var(--rule) 27px 28px);
+  padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.card{width:100%;max-width:420px;max-height:100%;overflow:auto;padding:18px 20px 20px;background:var(--paper);color:var(--ink)}
+.card h1,.card h2{font-family:var(--f-title);font-weight:400;margin:0 0 8px;line-height:1.3;transform:rotate(-2deg);text-wrap:balance}
+.card h1{font-size:2rem}
+.card h2{font-size:1.45rem}
+.card p{margin:0 0 10px;line-height:1.3}
+.card .lead{font-family:var(--f-script);font-weight:700;font-size:1.5rem;line-height:1.1}
+.how{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px;line-height:1.25}
+.how li{display:grid;grid-template-columns:1.6rem 1fr;gap:6px}
+.how li::before{content:attr(data-n);font-family:var(--f-title);font-size:.8rem;color:var(--red);padding-top:2px}
+.how b{font-family:var(--f-title);font-weight:400;font-size:.8rem}
+.btn{display:block;width:100%;height:54px;border:0;background:var(--note);color:var(--note-ink);font-family:var(--f-title);font-size:1.05rem;margin-top:10px}
+.btn.plain{background:transparent;color:var(--ink);height:46px;font-size:.85rem}
+.btn:disabled{opacity:.6;cursor:default}
+.small{font-size:.95rem;color:var(--pencil)}
+.big-name{font-size:2.1rem;letter-spacing:.14em;color:var(--red);text-transform:uppercase;line-height:1.1;margin:2px 0 10px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.used{display:flex;flex-wrap:wrap;gap:4px 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--pencil);margin-bottom:6px}
+
+/* claw marks when hit */
+.slash{position:absolute;inset:0;z-index:15;pointer-events:none;opacity:0}
+.slash.on{animation:slash .55s ease-out}
+@keyframes slash{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.slash svg{width:100%;height:100%}
+.slash path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round}
+
+@media (max-height:640px){
+  .clue{font-size:1.25rem}
+  .slot{height:2.2rem;font-size:1.7rem}
+  .note ul{font-size:1rem}
+  .key{height:38px}
+  .act{height:46px}
+  .entry{height:38px;font-size:1.7rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3.2"/></filter>
+</svg>
+
+<main class="app" id="app">
+  <div class="bar">
+    <div class="hearts" id="hearts" aria-label="Hearts"></div>
+    <div class="foe-count" id="foeCount">Foe 1</div>
+    <div class="inkbox" aria-label="Ink">
+      <div class="drops" id="drops"></div>
+      <div class="regen"><i id="regen"></i></div>
+    </div>
+    <button class="iconbtn" id="pauseBtn" aria-label="Pause">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M8.5 5.2 8.8 18.9M15.6 5 15.2 19.1"/></svg>
+    </button>
+  </div>
+
+  <section class="foe" aria-live="polite">
+    <div class="stage"><canvas id="foeCv" aria-hidden="true"></canvas></div>
+    <div class="foe-name" id="foeName">Lantern Moth</div>
+    <div class="atk" id="atk">
+      <span>attacks</span>
+      <div class="atk-track sk"><div class="atk-fill" id="atkFill"></div></div>
+      <span class="atk-sec" id="atkSec">9s</span>
+    </div>
+  </section>
+
+  <p class="clue" id="clue">“What it chases, and what it fears.”</p>
+  <div class="slots" id="slots" aria-label="True Name"></div>
+
+  <div class="note sk" id="note">
+    <div class="note-head">Spell rule <span id="noteCost">1 ink · 7+ letters reveal 2</span></div>
+    <ul id="ruleList"></ul>
+  </div>
+
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="entry" id="entry"></div>
+
+  <div class="kb" id="kb"></div>
+  <div class="actions">
+    <button class="act sk" id="solveBtn"><span>Solve</span><i class="cd"></i></button>
+    <button class="act spell sk" id="spellBtn"><span>Spell</span><small id="spellCost">1 ink</small><i class="cd"></i></button>
+  </div>
+
+  <div class="slash" id="slash"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 20 Q40 45 70 82"/><path d="M30 14 Q52 40 82 74"/><path d="M42 10 Q62 34 90 62"/></svg></div>
+
+  <div class="overlay" id="overlay"><div class="card sk" id="card"></div></div>
+</main>
+
+<script>
+(() => {
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------- tuning ---------- */
+const MAX_HEARTS = 5, START_INK = 3, MAX_INK = 5;
+const INK_EVERY = 15;      // seconds to refill one ink
+const COOLDOWN = 3;        // seconds the quill needs after every action
+const MIN_SPELL = 4;       // spell words need at least this many letters
+
+/* ---------- foes: true name, clue, attack rhythm, doodle ---------- */
+const FOES = [
+  {n:"Lantern Moth",   name:"flame",     clue:"What it chases, and what it fears.",                   every:9,  dmg:1, look:{body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"o"}},
+  {n:"Frost Wolf",     name:"winter",    clue:"The season it was born in, and the season it brings.", every:8,  dmg:1, look:{body:[.34,.25], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}},
+  {n:"Ink Imp",        name:"shadow",    clue:"It follows you everywhere, but flees from the light.", every:9,  dmg:1, look:{body:[.22,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}},
+  {n:"Paper Dragon",   name:"origami",   clue:"The folded art that gave it its shape.",                every:11, dmg:1, look:{body:[.28,.24], wings:"bat", horns:1, eyes:2, mouth:"teeth", legs:2, tail:1}},
+  {n:"Thorn Witch",    name:"bramble",   clue:"A thorny tangle with blackberries hidden inside.",      every:10, dmg:1, look:{body:[.22,.28], hat:1, eyes:2, mouth:"grin", arms:1, legs:2, spikes:1}},
+  {n:"Candle Ghost",   name:"flicker",   clue:"The nervous dance of a dying flame.",                   every:9,  dmg:1, look:{body:[.24,.28], ghost:1, flame:1, eyes:2, mouth:"o"}},
+  {n:"Stone Troll",    name:"boulder",   clue:"What it throws, and what it sleeps like.",              every:14, dmg:2, look:{body:[.36,.29], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1}},
+  {n:"Mirror Wraith",  name:"vanity",    clue:"The sin of someone who stares too long.",              every:10, dmg:1, look:{body:[.22,.3], ghost:1, eyes:3, mouth:"line", arms:1}},
+  {n:"Storm Crow",     name:"thunder",   clue:"The sky's drumbeat after the flash.",                  every:8,  dmg:1, look:{body:[.25,.24], wings:"bird", beak:1, eyes:2, legs:2, bolt:1}},
+  {n:"Clockwork Owl",  name:"midnight",  clue:"When both hands point straight up and the owl wakes.",  every:11, dmg:1, look:{body:[.27,.3], ears:1, eyes:2, big:1, beak:1, wings:"fold", legs:2}},
+  {n:"Bog Hag",        name:"marsh",     clue:"Her home, where the ground swallows your boots.",       every:10, dmg:1, look:{body:[.3,.27], eyes:2, mouth:"grin", arms:1, drip:1, legs:2}},
+  {n:"Tide Serpent",   name:"whirlpool", clue:"The sea's spinning mouth.",                            every:13, dmg:2, look:{body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}},
+  {n:"Grave Knight",   name:"silence",   clue:"What the dead keep best.",                              every:12, dmg:2, look:{body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1}},
+  {n:"Hourglass Golem",name:"patience",  clue:"What it tests, grain by grain.",                        every:14, dmg:2, look:{body:[.26,.32], hourglass:1, eyes:2, arms:1, legs:2}},
+  {n:"Riddle Sphinx",  name:"riddle",    clue:"What it asks you before it pounces.",                   every:10, dmg:1, look:{body:[.33,.24], ears:1, eyes:2, mouth:"line", legs:4, tail:1, wings:"fold"}},
+  {n:"Hive Queen",     name:"honeycomb", clue:"Her wax-walled palace of hexagons.",                    every:12, dmg:1, look:{body:[.25,.24], wings:"bee", stripes:1, antennae:1, eyes:2, crown:1, legs:2}},
+];
+
+/* ---------- dictionary ---------- */
+let COMMON = [], VALID = new Set(), SEVENS = [], wordsReady = false, wordsFailed = false;
+fetch("words.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
+  const common = j.common.split(" ");
+  COMMON = common.filter(w => w.length >= MIN_SPELL);
+  SEVENS = common.filter(w => w.length === 7);
+  VALID = new Set(common);
+  for (const w of j.extra.split(" ")) VALID.add(w);
+  wordsReady = true; refreshStart();
+}).catch(() => { wordsFailed = true; refreshStart(); });
+
+/* ---------- state ---------- */
+const S = {
+  live:false, paused:false, hearts:MAX_HEARTS, ink:START_INK, regen:0,
+  foeN:0, foe:null, name:"", found:new Set(), known:new Set(), out:new Set(),
+  atk:0, cd:0, input:"", used:new Set(), lastSpell:null, rule:null,
+  bag:[], fightTime:0, fightSpells:0, banished:0, lunge:0, scrib:0,
+};
+let best = 0;
+try { best = +localStorage.getItem("spellbound-best") || 0; } catch (e) {}
+
+/* ---------- helpers ---------- */
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const UP = s => s.toUpperCase();
+const VOW = new Set("aeiou");
+const vowels = w => { let n = 0; for (const c of w) if (VOW.has(c)) n++; return n; };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- spell rules: random parts, always solvable, never the same twice ---------- */
+const BIGRAMS = "br st cl pl gr tr sh ch fl sp dr cr bl pr sc sl sw th wh fr gl sn sk tw qu kn wr str spr".split(" ");
+const STARTS = "bcdfghlmnprstw".split("");
+const ENDS = "er ly ed ing ic age ant ent ous ish ness ful ion ard ow me k y st ch se le ity al ive ure th ft mp nd ght".split(" ");
+const CHUNKS = "ard oun igh ack old ain ear ock ung ant ell ink orn ast ide ump ess oat ire umb ive one ist own arm ust ead".split(" ");
+const RARE = "kvwyzxjbpfgmh".split("");
+const PAIRS = "bcdfghklmnprstvwy".split("");
+
+const MAKERS = {
+  len: [
+    () => { const n = pick([6,7,8]); return {t:`At least ${n} letters`, f:w => w.length >= n}; },
+    () => { const n = pick([5,6,7]); return {t:`Exactly ${n} letters`, f:w => w.length === n}; },
+    () => { const n = S.name.length; return {t:`Same length as the True Name (${n})`, f:w => w.length === n}; },
+    () => { const l = S.lastSpell; if (!l) return null; return {t:`Longer than your last spell, <b>${UP(l)}</b>`, f:w => w.length > l.length}; },
+  ],
+  start: [
+    () => { const b = pick(BIGRAMS); return {t:`Starts with <b>${UP(b)}</b>`, f:w => w.startsWith(b)}; },
+    () => { const c = pick(STARTS); return {t:`Starts with <b>${UP(c)}</b>`, f:w => w[0] === c}; },
+    () => { const l = S.lastSpell; if (!l) return null; const c = l[l.length-1]; return {t:`Starts with <b>${UP(c)}</b>, the last letter of ${UP(l)}`, f:w => w[0] === c}; },
+  ],
+  end: [
+    () => { const e = pick(ENDS); return {t:`Ends with <b>-${UP(e)}</b>`, f:w => w.endsWith(e) && w.length > e.length + 1}; },
+  ],
+  has: [
+    () => { const c = pick(RARE); return {t:`Contains <b>${UP(c)}</b>`, f:w => w.includes(c)}; },
+    () => { const [a,b] = shuffle(PAIRS.slice()); return {t:`Contains both <b>${UP(a)}</b> and <b>${UP(b)}</b>`, f:w => w.includes(a) && w.includes(b)}; },
+    () => { const c = pick(CHUNKS); return {t:`Contains <b>${UP(c)}</b> in a row`, f:w => w.includes(c)}; },
+    () => ({t:"Has a double letter, like LL or OO", f:w => /(.)\1/.test(w)}),
+  ],
+  limit: [
+    () => { const c = pick("eaoistrn".split("")); return {t:`No letter <b>${UP(c)}</b>`, f:w => !w.includes(c)}; },
+    () => { const v = pick("aeiou".split("")); return {t:`<b>${UP(v)}</b> is its only vowel`, f:w => { let has = false; for (const c of w) if (VOW.has(c)) { if (c !== v) return false; has = true; } return has; }}; },
+    () => ({t:"No letter used twice", f:w => new Set(w).size === w.length}),
+    () => ({t:"Exactly 2 vowels", f:w => vowels(w) === 2}),
+    () => ({t:"Letters in alphabetical order, like FIRST", f:w => { for (let i = 1; i < w.length; i++) if (w[i] < w[i-1]) return false; return true; }}),
+    () => { if (S.out.size < 3) return null; const o = new Set(S.out); return {t:"No crossed-out letters", f:w => { for (const c of w) if (o.has(c)) return false; return true; }}; },
+  ],
+  rack: [
+    () => {
+      const tiles = shuffle((pick(SEVENS) + pick("etaoinsrl".split(""))).split(""));
+      const cnt = {}; for (const c of tiles) cnt[c] = (cnt[c] || 0) + 1;
+      return {t:`Only these tiles, each once: <b>${tiles.map(UP).join(" ")}</b>`, f:w => { const m = {}; for (const c of w) { m[c] = (m[c] || 0) + 1; if (m[c] > (cnt[c] || 0)) return false; } return true; }};
+    },
+  ],
+};
+const CAT_POOL = ["len","len","start","start","end","has","has","limit","limit","rack"];
+
+function makeRule() {
+  const three = S.foeN >= 4;                     // later foes get three-part rules
+  const lo = three ? 6 : 10, hi = three ? 220 : 320;
+  let lastTry = null;
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const cats = [];
+    for (const c of shuffle(CAT_POOL.slice())) { if (!cats.includes(c)) cats.push(c); if (cats.length === (three ? 3 : 2)) break; }
+    const parts = cats.map(c => pick(MAKERS[c])()).filter(Boolean);
+    if (parts.length < 2) continue;
+    let count = 0;
+    for (const w of COMMON) {
+      if (S.used.has(w)) continue;
+      let ok = true; for (const p of parts) if (!p.f(w)) { ok = false; break; }
+      if (ok && ++count > hi) break;
+    }
+    lastTry = parts;
+    if (count >= lo && count <= hi) return {parts, count};
+  }
+  return {parts:lastTry, count:0};
+}
+
+/* ---------- drawing the UI ---------- */
+const HEART = "M12 20.6c-.3-.2-7.6-4.6-9.3-9.4C1.4 7.7 3.6 4.6 6.8 4.5c2.2-.1 3.8 1.2 5.1 3 1.4-1.9 3-3.1 5.3-3 3.2.2 5.2 3.3 3.9 6.8-1.8 4.8-8.9 9.1-9.1 9.3z";
+const DROP = "M12 2.8c2.8 4.6 6.3 8 6.3 12a6.3 6.3 0 0 1-12.6 0c0-4 3.5-7.4 6.3-12z";
+function renderHearts() {
+  let h = "";
+  for (let i = 0; i < MAX_HEARTS; i++) {
+    const alive = i < S.hearts;
+    h += `<svg viewBox="0 0 24 24" class="${alive ? "" : "lost"}"><path class="h" d="${HEART}" fill="${alive ? "var(--red)" : "none"}" fill-opacity=".85" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/>${alive ? "" : '<path d="M5 6l14 12M18 5 6 18" stroke="var(--pencil)" stroke-width="1.6" stroke-linecap="round"/>'}</svg>`;
+  }
+  $("#hearts").innerHTML = h;
+  $("#hearts").setAttribute("aria-label", `${S.hearts} of ${MAX_HEARTS} hearts`);
+}
+function renderInk() {
+  let h = "";
+  for (let i = 0; i < MAX_INK; i++) h += `<svg viewBox="0 0 24 24"><path d="${DROP}" fill="${i < S.ink ? "var(--ink)" : "none"}" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+  $("#drops").innerHTML = h;
+  $("#drops").parentElement.setAttribute("aria-label", `${S.ink} of ${MAX_INK} ink`);
+}
+function renderSlots(reveal = false, fresh = []) {
+  $("#slots").innerHTML = [...S.name].map(c => {
+    const show = S.found.has(c);
+    const ghost = !show && reveal;
+    const anim = fresh.includes(c) || ghost ? "" : ' style="animation:none"';
+    return `<span class="slot${ghost ? " ghost" : ""}">${show || ghost ? `<b${anim}>${c}</b>` : ""}</span>`;
+  }).join("");
+}
+function renderRule() {
+  $("#ruleList").innerHTML = S.rule.parts.map((p, i) => `<li data-i="${i}"><span class="box"></span><span>${p.t}</span></li>`).join("");
+  liveRule();
+}
+function liveRule() {
+  const w = S.input;
+  document.querySelectorAll("#ruleList li").forEach((li, i) => {
+    li.classList.toggle("ok", w.length > 0 && S.rule.parts[i].f(w));
+  });
+}
+function renderEntry() {
+  $("#entry").innerHTML = S.input ? `<span>${S.input}</span><i class="caret"></i>` : `<span class="ph">write a word…</span><i class="caret"></i>`;
+  liveRule();
+}
+const ROWS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+function buildKeyboard() {
+  $("#kb").innerHTML = ROWS.map((r, i) => `<div class="row">${i === 2 ? '<button class="key wide sk" data-k="clear" aria-label="Clear word">clear</button>' : ""}${[...r].map(c => `<button class="key sk" data-k="${c}"><span>${c}</span></button>`).join("")}${i === 2 ? '<button class="key wide sk" data-k="back" aria-label="Delete letter">⌫</button>' : ""}</div>`).join("");
+}
+function renderKeys() {
+  document.querySelectorAll(".key[data-k]").forEach(k => {
+    const c = k.dataset.k; if (c.length > 1) return;
+    k.classList.toggle("out", S.out.has(c));
+    k.classList.toggle("in", S.known.has(c));
+  });
+}
+function say(text, kind = "") { const m = $("#msg"); m.textContent = text; m.className = "msg " + kind; }
+function renderAll() {
+  renderHearts(); renderInk(); renderSlots(); renderRule(); renderEntry(); renderKeys();
+  $("#foeName").textContent = S.foe.n;
+  $("#clue").textContent = `“${S.foe.clue}”`;
+  $("#foeCount").textContent = `Foe ${S.foeN + 1}`;
+}
+function renderTimers() {
+  const f = S.foe; if (!f) return;
+  const left = Math.max(0, f.every - S.atk);
+  $("#atkFill").style.width = `calc(${(S.atk / f.every) * 100}% - 6px)`;
+  $("#atkSec").textContent = Math.ceil(left) + "s";
+  $("#atk").classList.toggle("hot", left < 2.5);
+  const cdPct = S.cd > 0 ? (S.cd / COOLDOWN) * 100 : 0;
+  document.querySelectorAll(".act .cd").forEach(el => el.style.width = cdPct + "%");
+  $("#solveBtn").classList.toggle("cooling", S.cd > 0);
+  $("#spellBtn").classList.toggle("cooling", S.cd > 0);
+  $("#spellBtn").classList.toggle("empty", S.ink < 1);
+  $("#spellCost").textContent = S.ink < 1 ? "no ink" : "1 ink";
+  $("#regen").style.width = (S.ink >= MAX_INK ? 0 : (S.regen / INK_EVERY) * 100) + "%";
+}
+
+/* ---------- overlays ---------- */
+function showCard(html) { $("#card").innerHTML = html; $("#overlay").hidden = false; const b = $("#card .btn"); if (b) b.focus({preventScroll:true}); }
+function hideCard() { $("#overlay").hidden = true; }
+function startCard() {
+  showCard(`
+    <h1>Spellbound</h1>
+    <p class="lead">Every monster hides a True Name. Write it and it's banished.</p>
+    <ul class="how">
+      <li data-n="1"><span><b>Solve</b>: write your guess at the name. Wrong guesses waste the action.</span></li>
+      <li data-n="2"><span><b>Spell</b>: write any real word that fits the yellow rule. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name (2 if your word has 7+ letters).</span></li>
+      <li data-n="3"><span>A spell that breaks the rule, isn't a real word, or was already used this run is wasted.</span></li>
+      <li data-n="4"><span>After every action your quill needs ${COOLDOWN} seconds. The monster attacks on its own timer, so think fast.</span></li>
+    </ul>
+    <p class="small">Vowels are A E I O U. Ink refills slowly. Each win heals 1 heart and gives 1 ink. On a keyboard: Enter solves, Shift+Enter spells, Esc pauses.</p>
+    <button class="btn sk" id="startBtn" disabled>Loading dictionary…</button>
+    ${best ? `<p class="small" style="margin:10px 0 0;text-align:center">Best run: ${best} banished</p>` : ""}
+  `);
+  $("#startBtn").onclick = startRun;
+  refreshStart();
+}
+function refreshStart() {
+  const b = document.getElementById("startBtn"); if (!b) return;
+  if (wordsReady) { b.disabled = false; b.textContent = "Start"; }
+  else if (wordsFailed) { b.textContent = "Couldn't load the dictionary"; }
+}
+function pause() {
+  if (!S.live || S.paused) return;
+  S.paused = true;
+  const used = [...S.used];
+  showCard(`
+    <h2>Paused</h2>
+    <p class="small">The page is covered while you're paused, so no peeking at the clue.</p>
+    <p style="margin-bottom:4px">Words spelled this run (${used.length}):</p>
+    <div class="used">${used.length ? used.map(w => `<span>${w}</span>`).join("") : "<span>none yet</span>"}</div>
+    <button class="btn sk" id="resumeBtn">Resume</button>
+    <button class="btn plain" id="quitBtn">Give up this run</button>
+  `);
+  $("#resumeBtn").onclick = () => { S.paused = false; hideCard(); };
+  $("#quitBtn").onclick = () => { S.paused = false; S.live = false; startCard(); };
+}
+
+/* ---------- the run ---------- */
+function startRun() {
+  Object.assign(S, {hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[]});
+  nextFoe();
+}
+function nextFoe() {
+  if (!S.bag.length) S.bag = shuffle(FOES.slice());
+  S.foe = S.bag.pop();
+  S.name = S.foe.name;
+  S.found = new Set(); S.known = new Set(); S.out = new Set();
+  S.atk = 0; S.cd = 0; S.input = ""; S.fightTime = 0; S.fightSpells = 0; S.scrib = 0; S.lunge = 0;
+  S.rule = makeRule();
+  renderAll(); renderTimers();
+  say(`A ${S.foe.n} appears! Its name has ${S.name.length} letters.`);
+  hideCard();
+  S.paused = false; S.live = true;
+  drawFoe();
+}
+function banish(how) {
+  S.live = false;
+  S.found = new Set(S.name);
+  renderSlots(false, [...S.name]);
+  S.banished++;
+  if (S.banished > best) { best = S.banished; try { localStorage.setItem("spellbound-best", best); } catch (e) {} }
+  const healed = S.hearts < MAX_HEARTS, inked = S.ink < MAX_INK;
+  S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
+  S.ink = Math.min(MAX_INK, S.ink + 1);
+  const time = Math.round(S.fightTime);
+  const head = how === "jackpot" ? "Jackpot!" : "Banished!";
+  const line = how === "jackpot" ? "Your spell word was its True Name." : how === "complete" ? "Your spells wrote out its whole name." : "You spoke its True Name.";
+  say(line, "good");
+  S.scrib = 0.0001;
+  setTimeout(() => {
+    renderHearts(); renderInk();
+    showCard(`
+      <h2>${head}</h2>
+      <p>${line} The ${S.foe.n} was</p>
+      <div class="big-name">${S.name}</div>
+      <div class="stats"><span>${time}s</span><span>${S.fightSpells} spell${S.fightSpells === 1 ? "" : "s"}</span><span>${S.banished} banished</span></div>
+      ${S.fightSpells === 0 ? '<p class="small">Unaided! Not a drop of ink spent.</p>' : ""}
+      <p class="small">${healed ? "+1 heart" : "Hearts full"} · ${inked ? "+1 ink" : "Ink full"}</p>
+      <button class="btn sk" id="nextBtn">Next foe</button>
+    `);
+    $("#nextBtn").onclick = () => { S.foeN++; nextFoe(); };
+  }, reduce ? 300 : 1100);
+}
+function lose() {
+  S.live = false;
+  renderSlots(true);
+  setTimeout(() => {
+    showCard(`
+      <h2>Overwhelmed</h2>
+      <p>The ${S.foe.n}'s True Name was</p>
+      <div class="big-name">${S.name}</div>
+      <div class="stats"><span>Banished this run: ${S.banished}</span><span>Best: ${best}</span></div>
+      <button class="btn sk" id="againBtn">Try again</button>
+    `);
+    $("#againBtn").onclick = startRun;
+  }, 1200);
+}
+function attack() {
+  S.hearts = Math.max(0, S.hearts - S.foe.dmg);
+  renderHearts();
+  S.lunge = 0.4;
+  const sl = $("#slash"); sl.classList.remove("on"); void sl.offsetWidth; sl.classList.add("on");
+  if (!reduce) { const a = $("#app"); a.classList.remove("shake"); void a.offsetWidth; a.classList.add("shake"); }
+  try { navigator.vibrate && navigator.vibrate(90); } catch (e) {}
+  say(`The ${S.foe.n} strikes! −${S.foe.dmg} heart${S.foe.dmg > 1 ? "s" : ""}.`, "bad");
+  if (S.hearts <= 0) lose();
+}
+
+/* ---------- actions ---------- */
+function blocked() {
+  if (!S.live || S.paused) return true;
+  if (S.cd > 0) { say("Your quill is still drying…"); return true; }
+  return false;
+}
+function wasted(text) {
+  say(text, "bad");
+  const e = $("#entry"); e.classList.remove("wrong"); void e.offsetWidth; e.classList.add("wrong");
+}
+function doSolve() {
+  if (blocked()) return;
+  const w = S.input;
+  if (!w) return say("Write your guess first.");
+  if (w.length !== S.name.length) return say(`Its name has ${S.name.length} letters, not ${w.length}.`);
+  S.cd = COOLDOWN;
+  if (w === S.name) return banish("solve");
+  wasted(`${UP(w)} isn't its name. Action wasted.`);
+}
+function doSpell() {
+  if (blocked()) return;
+  if (S.ink < 1) return say("You're out of ink. It refills slowly.");
+  const w = S.input;
+  if (!w) return say("Write a word that fits the rule first.");
+  S.cd = COOLDOWN;
+  if (w.length < MIN_SPELL) return wasted(`Spells need at least ${MIN_SPELL} letters. Wasted.`);
+  const bad = S.rule.parts.findIndex(p => !p.f(w));
+  if (bad >= 0) {
+    const li = document.querySelector(`#ruleList li[data-i="${bad}"]`);
+    if (li) { li.classList.remove("bad"); void li.offsetWidth; li.classList.add("bad"); setTimeout(() => li.classList.remove("bad"), 1600); }
+    return wasted(`${UP(w)} breaks the rule: ${S.rule.parts[bad].t.replace(/<[^>]+>/g, "")}. Wasted.`);
+  }
+  if (S.used.has(w)) return wasted(`You've already spelled ${UP(w)} this run. Wasted.`);
+  if (!VALID.has(w)) return wasted(`${UP(w)} isn't in the dictionary. Wasted.`);
+
+  // the spell is cast
+  S.ink--; S.used.add(w); S.lastSpell = w; S.fightSpells++;
+  renderInk();
+  if (w === S.name) return banish("jackpot");
+  const uniq = [...new Set(w)];
+  const inName = uniq.filter(c => S.name.includes(c));
+  uniq.filter(c => !S.name.includes(c)).forEach(c => S.out.add(c));
+  inName.forEach(c => S.known.add(c));
+  const fresh = inName.filter(c => !S.found.has(c)).slice(0, w.length >= 7 ? 2 : 1);
+  fresh.forEach(c => S.found.add(c));
+  renderSlots(false, fresh); renderKeys();
+  const others = inName.filter(c => !S.found.has(c));
+  if (fresh.length) say(`Spell cast! It wrote ${fresh.map(UP).join(" and ")} into the name.${others.length ? ` ${others.map(UP).join(", ")} ${others.length > 1 ? "are" : "is"} in it too.` : ""}`, "good");
+  else if (inName.length) say("Spell cast, but its letters are already written in.", "good");
+  else say(`Spell cast! None of ${UP(w)}'s letters are in the name.`, "good");
+  S.input = "";
+  if ([...S.name].every(c => S.found.has(c))) return banish("complete");
+  S.rule = makeRule(); renderRule(); renderEntry();
+}
+function typeKey(k) {
+  if (!S.live || S.paused) return;
+  if (k === "back") S.input = S.input.slice(0, -1);
+  else if (k === "clear") S.input = "";
+  else if (S.input.length < 14) S.input += k;
+  renderEntry();
+}
+
+/* ---------- input ---------- */
+buildKeyboard();
+$("#kb").addEventListener("pointerdown", e => {
+  const b = e.target.closest(".key"); if (!b) return;
+  e.preventDefault(); typeKey(b.dataset.k);
+});
+$("#kb").addEventListener("click", e => { if (e.detail === 0) { const b = e.target.closest(".key"); if (b) typeKey(b.dataset.k); } });
+$("#solveBtn").onclick = doSolve;
+$("#spellBtn").onclick = doSpell;
+$("#pauseBtn").onclick = pause;
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!$("#overlay").hidden) {
+    if (e.key === "Enter") { const b = $("#card .btn"); if (b && !b.disabled && document.activeElement !== b) { e.preventDefault(); b.click(); } }
+    return;
+  }
+  if (e.key === "Escape") { pause(); return; }
+  if (e.key === "Enter") { e.preventDefault(); e.shiftKey ? doSpell() : doSolve(); return; }
+  if (e.key === "Backspace") { e.preventDefault(); typeKey("back"); return; }
+  if (/^[a-zA-Z]$/.test(e.key)) typeKey(e.key.toLowerCase());
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+
+/* ---------- main loop ---------- */
+let last = performance.now(), lastDraw = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (S.live && !S.paused) {
+    S.fightTime += dt;
+    S.atk += dt;
+    if (S.atk >= S.foe.every) { S.atk = 0; attack(); }
+    if (S.cd > 0) S.cd = Math.max(0, S.cd - dt);
+    if (S.ink < MAX_INK) { S.regen += dt; if (S.regen >= INK_EVERY) { S.regen = 0; S.ink++; renderInk(); } } else S.regen = 0;
+    renderTimers();
+  }
+  if (S.lunge > 0) S.lunge = Math.max(0, S.lunge - dt);
+  if (S.scrib > 0 && S.scrib < 1) S.scrib = Math.min(1, S.scrib + dt / 0.8);
+  const animating = S.lunge > 0 || (S.scrib > 0 && S.scrib < 1);
+  if (animating || (!reduce && now - lastDraw > 140)) { drawFoe(); lastDraw = now; }
+  requestAnimationFrame(loop);
+}
+
+/* ---------- foe doodles (redrawn with fresh wobble ~7 times a second) ---------- */
+const cv = $("#foeCv"), g = cv.getContext("2d");
+let CW = 0, CH = 0, DPR = 1, INK = "#24368f", RED = "#c7352c", PAPER = "#fbf8ef";
+function sizeCanvas() {
+  const r = cv.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1); CW = r.width; CH = r.height;
+  cv.width = Math.max(1, Math.round(CW * DPR)); cv.height = Math.max(1, Math.round(CH * DPR));
+}
+new ResizeObserver(() => { sizeCanvas(); drawFoe(); }).observe(cv);
+const J = a => (Math.random() - 0.5) * a;
+function trace(pts, close) {
+  g.beginPath();
+  pts.forEach(([x, y], i) => i ? g.lineTo(x + J(1.8), y + J(1.8)) : g.moveTo(x + J(1.8), y + J(1.8)));
+  if (close) g.closePath();
+}
+function shape(pts, close = true, fill = null) {
+  if (fill) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fillStyle = fill; g.fill(); }
+  trace(pts, close); g.stroke(); trace(pts, close); g.stroke();
+}
+function ell(cx, cy, rx, ry, rot = 0, n = 22) {
+  const p = [], a0 = Math.random() * 6.28;
+  for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2, x = Math.cos(a) * rx, y = Math.sin(a) * ry;
+    p.push([cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]); }
+  return p;
+}
+function curve(x1, y1, cx, cy, x2, y2, n = 10) {
+  const p = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; p.push([u*u*x1 + 2*u*t*cx + t*t*x2, u*u*y1 + 2*u*t*cy + t*t*y2]); } return p;
+}
+function dot(x, y, r, col = INK) { g.beginPath(); g.arc(x + J(1), y + J(1), r, 0, 6.3); g.fillStyle = col; g.fill(); }
+function bodyPts(L, rx, ry) {
+  if (L.ghost) {
+    const p = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; p.push([Math.cos(a) * rx, Math.sin(a) * ry * 0.95]); }
+    const n = 5; for (let i = 0; i <= n * 2; i++) p.push([rx - i * (2 * rx) / (n * 2), ry * 1.1 + (i % 2 ? -ry * 0.2 : 0)]);
+    return p;
+  }
+  if (L.hourglass) return [[-rx, -ry], [rx, -ry], [rx * 0.14, 0], [rx, ry], [-rx, ry], [-rx * 0.14, 0]];
+  const p = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; p.push([Math.cos(a) * rx, Math.sin(a) * ry]); } return p;
+}
+function drawFoe() {
+  if (!S.foe || !CW) return;
+  const cs = getComputedStyle(document.documentElement);
+  INK = cs.getPropertyValue("--ink").trim() || INK; RED = cs.getPropertyValue("--red").trim() || RED; PAPER = cs.getPropertyValue("--paper").trim() || PAPER;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, CW, CH);
+  g.strokeStyle = INK; g.lineWidth = 1.7; g.lineCap = "round"; g.lineJoin = "round";
+  const L = S.foe.look;
+  const H = Math.min(CH * 0.8, CW * 0.5);
+  const rx = L.body[0] * H, ry = L.body[1] * H;
+  const bob = reduce ? 0 : Math.sin(performance.now() / 650) * 2;
+  const k = S.lunge > 0 ? 1 + 0.2 * Math.sin((S.lunge / 0.4) * Math.PI) : 1;
+  g.translate(CW / 2, CH * 0.55 + bob); g.scale(k, k);
+
+  // behind the body
+  if (L.wings) for (const s of [-1, 1]) {
+    if (L.wings === "moth") {
+      shape(ell(s * rx * 1.45, -ry * 0.25, rx * 1.05, ry * 1.15, s * 0.45), true, PAPER);
+      shape(ell(s * rx * 1.15, ry * 0.65, rx * 0.6, ry * 0.55, -s * 0.5), true, PAPER);
+      shape(ell(s * rx * 1.55, -ry * 0.35, rx * 0.28, ry * 0.3), true);
+      dot(s * rx * 1.55, -ry * 0.35, rx * 0.1, RED);
+    } else if (L.wings === "bat") {
+      shape([[s*rx*.5,-ry*.4],[s*rx*1.5,-ry*1.25],[s*rx*2.25,-ry*.9],[s*rx*1.95,-ry*.15],[s*rx*1.6,ry*.1],[s*rx*1.25,-ry*.05],[s*rx*.9,ry*.25],[s*rx*.6,ry*.1]], true, PAPER);
+      shape([[s*rx*1.5,-ry*1.25],[s*rx*1.6,ry*.1]], false); shape([[s*rx*1.5,-ry*1.25],[s*rx*1.25,-ry*.05]], false);
+    } else if (L.wings === "bird") {
+      shape([[s*rx*.6,-ry*.3],[s*rx*1.6,-ry*1.05],[s*rx*2.2,-ry*.95],[s*rx*1.95,-ry*.55],[s*rx*2.15,-ry*.3],[s*rx*1.8,-ry*.05],[s*rx*1.9,ry*.25],[s*rx*1.3,ry*.3],[s*rx*.7,ry*.35]], true, PAPER);
+    } else if (L.wings === "bee") {
+      shape(ell(s * rx * 0.95, -ry * 1.05, rx * 0.55, ry * 0.75, s * 0.7), true, PAPER);
+      shape(ell(s * rx * 1.25, -ry * 0.35, rx * 0.4, ry * 0.5, s * 1.1), true, PAPER);
+    }
+  }
+  if (L.tail) shape(curve(rx * 0.8, ry * 0.5, rx * 2.0, ry * 1.0, rx * 1.75, -ry * 0.45), false);
+  if (L.serpent) for (let i = 0; i < 3; i++) {
+    const cx = -rx * 2.0 + i * rx * 1.9, cy = ry * 1.35;
+    const outer = [], inner = [];
+    for (let j = 0; j <= 12; j++) { const a = Math.PI + j / 12 * Math.PI; outer.push([cx + Math.cos(a) * rx * 0.95, cy + Math.sin(a) * ry * 1.4]); inner.push([cx + Math.cos(a) * rx * 0.45, cy + Math.sin(a) * ry * 0.8]); }
+    shape(outer.concat(inner.reverse()), true, PAPER);
+    if (L.spikes) for (let j = 3; j <= 9; j += 3) { const a = Math.PI + j / 12 * Math.PI, x = cx + Math.cos(a) * rx * 0.95, y = cy + Math.sin(a) * ry * 1.4; shape([[x - 5, y + 2], [x + Math.cos(a) * 9, y + Math.sin(a) * 12], [x + 5, y + 2]], false); }
+  }
+  if (L.ears) for (const s of [-1, 1]) shape([[s*rx*.25,-ry*.8],[s*rx*.62,-ry*1.55],[s*rx*.82,-ry*.55]], true, PAPER);
+  if (L.antennae) for (const s of [-1, 1]) { shape(curve(s*rx*.2,-ry*.85, s*rx*.3,-ry*1.6, s*rx*.75,-ry*1.85), false); shape(ell(s*rx*.75,-ry*1.85, 3.5, 3.5), true); }
+  if (L.legs) { const n = L.legs; for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -rx * 0.6 + i * (rx * 1.2) / (n - 1); shape([[x, ry * 0.75], [x + J(4), ry * 1.35]], false); shape([[x - 6, ry * 1.36], [x + 7, ry * 1.38]], false); } }
+  if (L.arms) for (const s of [-1, 1]) { const ax = s * rx * 1.5, ay = ry * 0.45; shape([[s * rx * 0.9, ry * 0.02], [ax, ay]], false); for (const d of [-0.5, 0, 0.5]) shape([[ax, ay], [ax + s * 6 + d * 6, ay + 7 - Math.abs(d) * 4]], false); }
+
+  // body
+  const bp = bodyPts(L, rx, ry);
+  shape(bp, true, PAPER);
+  // shading
+  g.save(); g.beginPath(); bp.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip();
+  g.globalAlpha = 0.5; g.lineWidth = 1.2;
+  const step = L.heavy ? 4 : 6, x0 = L.heavy ? -rx * 0.4 : rx * 0.2;
+  for (let x = x0; x < rx * 2.4; x += step) { g.beginPath(); g.moveTo(x + J(1.5), -ry * 1.3); g.lineTo(x - ry * 1.3 + J(1.5), ry * 1.3); g.stroke(); }
+  if (L.stripes) { g.globalAlpha = 0.85; g.lineWidth = 5; for (const y of [ry * 0.1, ry * 0.55]) { g.beginPath(); g.moveTo(-rx * 1.1, y + J(2)); g.quadraticCurveTo(0, y + ry * 0.18, rx * 1.1, y + J(2)); g.stroke(); } }
+  if (L.hourglass) { g.globalAlpha = 0.9; for (let i = 0; i < 26; i++) dot(J(rx * 1.4), ry * 0.55 + Math.abs(J(ry * 0.8)), 1.3); }
+  g.restore(); g.lineWidth = 1.7;
+  if (L.hourglass) { shape([[-rx * 1.2, -ry * 1.08], [rx * 1.2, -ry * 1.08]], false); shape([[-rx * 1.2, ry * 1.08], [rx * 1.2, ry * 1.08]], false); }
+  if (L.spikes && !L.serpent) for (let i = 0; i < 9; i++) { const a = -0.3 + i / 9 * Math.PI * 1.6 + 0.2, x = Math.cos(a) * rx, y = Math.sin(a) * ry * 0.95; if (y < -ry * 0.5) continue; shape([[x, y], [x * 1.28, y * 1.28], [x * 1.04 + 4, y * 1.04]], false); }
+
+  // on top of the body
+  if (L.horns) for (const s of [-1, 1]) shape(curve(s*rx*.35,-ry*.85, s*rx*1.05,-ry*1.25, s*rx*.7,-ry*1.75), false);
+  if (L.hat) { shape([[-rx * 1.25, -ry * 0.72], [rx * 1.25, -ry * 0.66]], false); shape([[-rx * 0.75, -ry * 0.72], [rx * 0.35, -ry * 2.1], [rx * 0.8, -ry * 0.68]], true, PAPER); dot(rx * 0.12, -ry * 1.2, 2.2, RED); }
+  if (L.helmet) { const p = []; for (let i = 0; i <= 12; i++) { const a = Math.PI + i / 12 * Math.PI; p.push([Math.cos(a) * rx * 1.06, Math.sin(a) * ry * 1.08 + ry * 0.05]); } p.push([rx * 1.06, ry * 0.05]); shape(p, true, PAPER); shape([[-rx * 0.8, -ry * 0.28], [rx * 0.8, -ry * 0.24]], false); shape([[-rx * 0.8, -ry * 0.12], [rx * 0.8, -ry * 0.1]], false); shape(curve(0, -ry * 1.0, -rx * 0.2, -ry * 1.6, -rx * 0.9, -ry * 1.5), false); }
+  if (L.crown) shape([[-rx*.42,-ry*.85],[-rx*.48,-ry*1.38],[-rx*.2,-ry*1.08],[0,-ry*1.48],[rx*.2,-ry*1.08],[rx*.48,-ry*1.38],[rx*.42,-ry*.85]], true, PAPER);
+  if (L.flame) { shape([[0, -ry * 1.95], [rx * 0.28, -ry * 1.3], [rx * 0.1, -ry * 1.02], [-rx * 0.12, -ry * 1.02], [-rx * 0.28, -ry * 1.3]], true, RED); shape([[-rx * 0.05, -ry * 0.98], [rx * 0.05, -ry * 0.98]], false); }
+  if (L.bolt) shape([[rx*1.9,-ry*1.6],[rx*1.55,-ry*.9],[rx*1.85,-ry*.9],[rx*1.5,-ry*.15]], false);
+  if (L.sword) { shape([[rx * 1.5, ry * 0.45], [rx * 2.0, -ry * 1.25]], false); shape([[rx * 1.38, ry * 0.12], [rx * 1.78, ry * 0.28]], false); }
+  if (L.drip) for (const x of [-rx * 0.5, rx * 0.35]) shape([[x, ry * 0.95], [x + 4, ry * 1.2], [x, ry * 1.32], [x - 4, ry * 1.2]], true, INK);
+
+  // face
+  const n = L.eyes, ey = L.hourglass ? -ry * 0.62 : L.ghost ? -ry * 0.35 : -ry * 0.25;
+  const er = rx * (L.big ? 0.3 : L.hourglass ? 0.14 : 0.17);
+  const xs = n === 1 ? [0] : n === 2 ? [-0.38, 0.38] : [-0.52, 0, 0.52];
+  xs.forEach(f => {
+    const ex = f * rx * (L.hourglass ? 0.9 : 1);
+    if (L.helmet) { dot(ex, -ry * 0.2, 2.6, RED); return; }
+    shape(ell(ex, ey, er, er), true, PAPER);
+    dot(ex + J(1), ey + er * 0.2, er * 0.42);
+    const s = n === 1 ? 0 : Math.sign(f) || 0;
+    if (s) shape([[ex - s * er * 1.2, ey - er * 1.65], [ex + s * er * 0.9, ey - er * 1.05]], false);
+    else shape([[ex - er * 1.3, ey - er * 1.5], [ex, ey - er * 1.0], [ex + er * 1.3, ey - er * 1.5]], false);
+  });
+  const my = L.hourglass ? -ry * 0.38 : ry * 0.3;
+  if (L.beak) shape([[-rx * 0.15, -ry * 0.02], [rx * 0.15, -ry * 0.02], [0, ry * 0.3]], true, RED);
+  else if (L.mouth === "teeth") { const p = []; for (let i = 0; i <= 8; i++) p.push([-rx * 0.45 + i * rx * 0.1125, my + (i % 2 ? ry * 0.1 : -ry * 0.02)]); shape(p, false); }
+  else if (L.mouth === "grin") shape(curve(-rx * 0.4, my - ry * 0.05, 0, my + ry * 0.28, rx * 0.4, my - ry * 0.05), false);
+  else if (L.mouth === "o") shape(ell(0, my, rx * 0.11, ry * 0.12), true);
+  else if (L.mouth === "line") shape([[-rx * 0.3, my], [rx * 0.3, my + ry * 0.03]], false);
+
+  // banished: scribbled out in red pen
+  if (S.scrib > 0) {
+    g.strokeStyle = RED; g.lineWidth = 3; g.globalAlpha = 0.9;
+    const total = 14, upto = Math.floor(total * S.scrib);
+    g.beginPath();
+    for (let i = 0; i <= upto; i++) {
+      const y = -ry * 1.6 + i * (ry * 3.0) / total;
+      const x = i % 2 ? rx * 1.7 : -rx * 1.7;
+      i ? g.lineTo(x + J(10), y + J(6)) : g.moveTo(x, y);
+    }
+    g.stroke(); g.globalAlpha = 1;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ---------- boot ---------- */
+function boot() {
+  S.foe = FOES[0]; S.name = S.foe.name; S.rule = {parts:[{t:"Starts with <b>BR</b>", f:w => w.startsWith("br")}, {t:"At least 6 letters", f:w => w.length >= 6}]};
+  renderAll(); renderTimers(); say("");
+  startCard();
+  requestAnimationFrame(t => { last = t; sizeCanvas(); drawFoe(); requestAnimationFrame(loop); });
+}
+if (location.hash === "#test") window.__sb = {S, common:() => COMMON, makeRule};
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+})();
+</script>
+
+</body>
+</html>
