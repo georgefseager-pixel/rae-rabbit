@@ -178,6 +178,9 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 b.red{font-weight:400;letter-spacing:.08em}
 .menu{display:grid;gap:2px;margin:4px 0 10px}
 .arc{display:grid;gap:2px;margin:4px 0 6px}
+.corner-quit{position:absolute;top:8px;right:10px;z-index:2;border:0;background:transparent;color:var(--pencil);font-family:var(--f-hand);font-size:1rem;padding:6px 8px;min-height:36px}
+.corner-quit:hover{color:var(--red)}
+.card h2{padding-right:4.5rem}
 .btn.done{position:relative;color:var(--pencil)}
 .btn .stamp{position:absolute;top:6px;right:8px;font-family:var(--f-hand);font-size:.8rem;color:var(--red);border:1.5px solid var(--red);border-radius:4px 6px 3px 5px;padding:0 5px;transform:rotate(6deg)}
 .btn .next-run{color:var(--ink);opacity:1}
@@ -728,6 +731,8 @@ function renderKeys() {
 }
 function say(text, kind = "") { const m = $("#msg"); m.textContent = text; m.className = "msg " + kind; }
 function renderAll() {
+  const tut = S.mode === "tutorial", pb = $("#pauseBtn");
+  if (pb.dataset.tut !== String(tut)) { pb.dataset.tut = tut; pb.innerHTML = tut ? LEAVE_ICON : PAUSE_ICON; pb.setAttribute("aria-label", tut ? "Leave the tutorial" : "Pause"); }
   renderHearts(); renderInk(); renderSlots(); renderRule(); renderEntry(); renderKeys();
   $("#foeName").textContent = S.foe.n;
   $("#clue").textContent = `“${S.clue}”`;
@@ -1088,6 +1093,7 @@ function showScene() {
   const text = ln.t.replace(/\{name\}/g, Cap(store.get("name", "") || "Wordsmith"));
   const lastLine = scene.i === scene.lines.length - 1;
   showCard(`
+    <button class="corner-quit" data-quit-tut aria-label="Leave the tutorial">✕ Leave</button>
     <div class="scene">
       ${moth ? '<div class="portrait"><canvas id="sceneCv" aria-hidden="true"></canvas></div><div class="speaker">Mothwick</div>' : ""}
       <p class="${moth ? "speech" : "narration"}">${text}</p>
@@ -1172,6 +1178,7 @@ let nm = null;
 function startNaming() { nm = {rules:makeNameRule(), rerolls:3, typed:""}; showNaming(); }
 function showNaming() {
   showCard(`
+    <button class="corner-quit" data-quit-tut aria-label="Leave the tutorial">✕ Leave</button>
     <h2>Write your new name</h2>
     <p class="small">Any letters will do, real word or not, from 3 to 12 of them. It must follow every rule.</p>
     <div class="note sk"><div class="note-head">The register's rules</div><ul id="nameRules">${nm.rules.map(p => `<li><span class="box"></span><span>${p.t}</span></li>`).join("")}</ul></div>
@@ -1195,6 +1202,7 @@ function showNaming() {
     const bad = nm.rules.find(p => !p.f(w));
     if (bad) { m.textContent = `${Cap(w)} doesn't follow the rule: ${bad.t.replace(/<[^>]+>/g, "")}.`; return; }
     showCard(`
+      <button class="corner-quit" data-quit-tut aria-label="Leave the tutorial">✕ Leave</button>
       <h2>${Cap(w)}?</h2>
       <p>Once it's in the register, it's yours for good. It's what Mothwick and the menus will call you.</p>
       <button class="btn sk" id="yesBtn">Yes, that's my name</button>
@@ -1302,7 +1310,11 @@ $("#kb").addEventListener("pointerdown", e => {
 $("#kb").addEventListener("click", e => { if (e.detail === 0) { const b = e.target.closest(".key"); if (b) typeKey(b.dataset.k); } });
 $("#solveBtn").onclick = () => S.casting ? fizzle() : doSolve();
 $("#spellBtn").onclick = doSpell;
-$("#pauseBtn").onclick = pause;
+$("#pauseBtn").onclick = () => S.mode === "tutorial" ? leaveTutorial() : pause();
+$("#card").addEventListener("click", e => { if (e.target.closest("[data-quit-tut]")) leaveTutorial(); });
+const PAUSE_ICON = $("#pauseBtn").innerHTML;
+const LEAVE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6.4 17.8 17.6M17.6 6.2 6.3 17.9"/></svg>';
+function leaveTutorial() { scene = null; S.live = false; S.paused = false; endSpell(); menu(); }
 document.addEventListener("keydown", e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!$("#overlay").hidden) {
