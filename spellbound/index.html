@@ -1213,6 +1213,15 @@ function banish(how) {
   if (heals) S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
   S.ink = Math.min(MAX_INK, S.ink + 1);
   const time = Math.round(S.fightTime);
+  if (S.mode === "practice") {                        // Endless: straight on to the next monster, no card
+    const prev = S.foe.n, word = S.name;
+    setTimeout(() => {
+      if (S.mode !== "practice") return;
+      renderInk(); S.foeN++; nextFoe();
+      say(`${UP(word)} banished the ${prev}${inked ? " (+1 ink)" : ""}. Next: a ${S.foe.n}, ${S.name.length} letters.`, "good");
+    }, reduce ? 500 : 1500);
+    return;
+  }
   const bossNext = S.mode === "daily" && S.idx + 1 >= S.day.foes.length;
   setTimeout(() => {
     renderHearts(); renderInk();
