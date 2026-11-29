@@ -281,7 +281,8 @@ const MAX_HEARTS = 5, START_INK = 3, MAX_INK = 5;
 const INK_EVERY = 15;      // seconds to refill one ink
 const COOLDOWN = 3;        // seconds the quill needs after every action
 const WRONG_SOLVE = 7;     // seconds the quill is stuck after a wrong guess
-const MIN_SPELL = 4;       // spell words need at least this many letters
+const MIN_SPELL = 4;
+const ATTACK_PACE = 1.25;   // every foe waits this much longer between attacks than its listed time       // spell words need at least this many letters
 
 /* ---------- foes: several possible True Names, each with its own riddling clue ---------- */
 const FOES = [
@@ -737,8 +738,8 @@ function renderAll() {
 function renderTimers() {
   const f = S.foe; if (!f) return;
   $("#atk").style.visibility = S.calm ? "hidden" : "";
-  const left = Math.max(0, f.every - S.atk);
-  $("#atkFill").style.width = `calc(${(S.atk / f.every) * 100}% - 6px)`;
+  const every = f.every * ATTACK_PACE, left = Math.max(0, every - S.atk);
+  $("#atkFill").style.width = `calc(${(S.atk / every) * 100}% - 6px)`;
   $("#atkSec").textContent = Math.ceil(left) + "s";
   $("#atk").classList.toggle("hot", left < 2.5);
   const cdPct = S.cd > 0 ? (S.cd / (S.cdMax || COOLDOWN)) * 100 : 0;
@@ -758,7 +759,7 @@ function hideCard() { $("#overlay").hidden = true; }
 const HOW = `
     <ul class="how">
       <li data-n="1"><span><b>Solve</b>: write your guess at the name. A wrong guess jams your quill for ${WRONG_SOLVE} seconds.</span></li>
-      <li data-n="2"><span><b>Spell</b>: commit to casting and a random rule appears. Write any real word that fits it and press <b>Cast</b>. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name.</span></li>
+      <li data-n="2"><span><b>Spell</b>: commit to casting and a random rule appears. Write any real word that fits it and press <b>Cast</b>. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and always writes 1 letter into the name (a shared one if it can).</span></li>
       <li data-n="3"><span>Once you've pressed Spell there's no backing out. A word that breaks the rule, isn't a real word, or was already used this run is wasted, and so is a spell you <b>Fizzle</b>.</span></li>
       <li data-n="4"><span>After every action your quill needs ${COOLDOWN} seconds. The monster attacks on its own timer.</span></li>
     </ul>
@@ -1047,7 +1048,7 @@ const T = {
     M("Write <b>any real word</b> that fits the rule, then press <b>Cast</b>. BREAD or BLANKET would both work."),
     M("Each spell costs <b>1 ink</b>. Your ink is the row of drops at the top. It refills slowly by itself."),
     M("Your spell word is checked against the True Name. On the keyboard, letters <b>in</b> the name get <b>circled</b>. Letters <b>not</b> in it get <b>crossed out</b>."),
-    M("Then <b>one</b> of the shared letters is written into the name for you."),
+    M("Then <b>one letter</b> is written into the name for you. If your word shares a letter, it's one of those. If not, you still get a letter."),
     M("Careful: once you press Spell, you <b>must</b> cast. A word that breaks the rule, isn't real, or was used before is <b>wasted</b>."),
     M("Can't think of a word? Press <b>Fizzle</b> to give up the spell. It's wasted too, but it costs no ink."),
     {...M("Try it on this ink-blot dummy. Cast at least one <b>Spell</b> before you Solve."), go:"Let me try a spell"},
@@ -1272,13 +1273,15 @@ function doSpell() {
   const inName = uniq.filter(c => S.name.includes(c));
   uniq.filter(c => !S.name.includes(c)).forEach(c => S.out.add(c));
   inName.forEach(c => S.known.add(c));
-  const fresh = inName.filter(c => !S.found.has(c)).slice(0, 1);
+  // every spell writes one letter in: a shared one if there is a new one, otherwise any letter still missing
+  let fresh = inName.filter(c => !S.found.has(c)).slice(0, 1), gift = false;
+  if (!fresh.length) { const missing = [...new Set(S.name)].filter(c => !S.found.has(c)); if (missing.length) { fresh = [pick(missing, Math.random)]; gift = true; S.known.add(fresh[0]); } }
   fresh.forEach(c => S.found.add(c));
   renderSlots(false, fresh); renderKeys();
   const others = inName.filter(c => !S.found.has(c));
-  if (fresh.length) say(`Spell cast! It wrote ${fresh.map(UP).join(" and ")} into the name.${others.length ? ` ${others.map(UP).join(", ")} ${others.length > 1 ? "are" : "is"} in it too.` : ""}`, "good");
-  else if (inName.length) say("Spell cast, but its letters are already written in.", "good");
-  else say(`Spell cast! None of ${UP(w)}'s letters are in the name.`, "good");
+  if (!gift) say(`Spell cast! It wrote ${UP(fresh[0])} into the name.${others.length ? ` ${others.map(UP).join(", ")} ${others.length > 1 ? "are" : "is"} in it too.` : ""}`, "good");
+  else if (inName.length) say(`Spell cast! Its letters were already written in, so it wrote ${UP(fresh[0])} instead.`, "good");
+  else say(`Spell cast! None of ${UP(w)}'s letters are in the name, but it wrote ${UP(fresh[0])} in anyway.`, "good");
   if ([...S.name].every(c => S.found.has(c))) return banish("complete");
   if (S.mode === "tutorial" && S.tut === 2 && S.fightSpells === 1) setTimeout(() => { if (S.live && S.tut === 2) say("Circled letters are in its name. Crossed-out ones aren't. Now Solve it, or cast again!", "good"); }, 3200);
 }
@@ -1319,7 +1322,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (S.live && !S.paused) {
     S.fightTime += dt; S.runTime += dt;
-    if (!S.calm) { S.atk += dt; if (S.atk >= S.foe.every) { S.atk = 0; attack(); } }
+    if (!S.calm) { S.atk += dt; if (S.atk >= S.foe.every * ATTACK_PACE) { S.atk = 0; attack(); } }
     if (S.cd > 0) S.cd = Math.max(0, S.cd - dt);
     if (S.ink < MAX_INK) { S.regen += dt; if (S.regen >= INK_EVERY) { S.regen = 0; S.ink++; renderInk(); } } else S.regen = 0;
     renderTimers();
