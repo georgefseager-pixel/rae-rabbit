@@ -178,6 +178,23 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 b.red{font-weight:400;letter-spacing:.08em}
 .menu{display:grid;gap:2px;margin:4px 0 10px}
 .arc{display:grid;gap:2px;margin:4px 0 6px}
+.rec-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 14px}
+.rec-stats div{display:flex;flex-direction:column;line-height:1.15}
+.rec-stats b{font-family:var(--f-hand);font-weight:400;font-size:1.7rem;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
+.rec-stats span{font-size:.92rem;color:var(--pencil)}
+.rec-h{font-family:var(--f-title);font-weight:400;font-size:1rem;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.rec-h span{font-family:var(--f-hand);font-size:1rem;color:var(--pencil)}
+.ach{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:10px}
+.ach li{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;color:var(--pencil);line-height:1.25}
+.ach li b{display:block;font-weight:400;font-size:1.08rem;color:var(--pencil)}
+.ach li.got b{color:var(--ink)}
+.ach li small{display:block;font-size:.85rem;color:var(--red)}
+.seal{width:28px;height:28px;border-radius:50% 46% 52% 48%;border:2px dashed var(--pencil);display:grid;place-items:center;font-size:1rem;opacity:.6}
+.seal.on{border:2px solid var(--red);background:var(--red);color:var(--paper);opacity:1;transform:rotate(-8deg)}
+.toast{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:50%;z-index:40;transform:translateX(-50%);width:min(92%,360px);display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--note);color:var(--note-ink);box-shadow:2px 3px 0 var(--shade);border-radius:4px 8px 5px 7px;font-size:1.1rem;line-height:1.2}
+.toast small{display:block;font-size:.85rem;opacity:.8}
+.toast.show{animation:toastIn .35s ease-out}
+@keyframes toastIn{from{transform:translate(-50%,-12px);opacity:0}}
 .corner-quit{position:absolute;top:8px;right:10px;z-index:2;border:0;background:transparent;color:var(--pencil);font-family:var(--f-hand);font-size:1rem;padding:6px 8px;min-height:36px}
 .corner-quit:hover{color:var(--red)}
 .card h2{padding-right:4.5rem}
@@ -270,6 +287,7 @@ b.red{font-weight:400;letter-spacing:.08em}
 
   <div class="slash" id="slash"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 20 Q40 45 70 82"/><path d="M30 14 Q52 40 82 74"/><path d="M42 10 Q62 34 90 62"/></svg></div>
 
+  <div class="toast" id="toast" hidden role="status"></div>
   <div class="overlay" id="overlay"><div class="card sk" id="card"></div></div>
 </main>
 
@@ -788,6 +806,7 @@ function menu() {
       <button class="btn alt sk" id="storyBtn">Tutorial<small>${tutDone() ? "Complete" : "Learn the ropes with Mothwick"}</small></button>
       <button class="btn alt sk" id="practiceBtn">Practice<small>Endless, with familiar monsters</small></button>
       <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}</small></button>
+      <button class="btn alt sk" id="recordsBtn">Records<small>${ACH.filter(a => store.get("ach", {})[a.id]).length} of ${ACH.length} achievements</small></button>
       <button class="btn plain" id="howBtn">How to play</button>
     </div>
     <p class="small center">${st ? `Daily streak: ${st} day${st > 1 ? "s" : ""}` : "Play today's Daily Run to start a streak."}${best ? ` · Best practice run: ${best}` : ""}</p>
@@ -798,6 +817,7 @@ function menu() {
   $("#storyBtn").onclick = tutorialStart;
   $("#practiceBtn").onclick = () => startRun("practice");
   $("#archiveBtn").onclick = archive;
+  $("#recordsBtn").onclick = records;
   $("#howBtn").onclick = () => {
     showCard(`<h2>How to play</h2><p class="lead">Every monster hides a True Name. Write it and it's banished.</p>${HOW}<p class="small">A Daily Run is five monsters and a boss with three True Names. Everyone gets the same run each day, and you get one attempt.</p><button class="btn sk" id="backBtn">Back</button>`);
     $("#backBtn").onclick = menu;
@@ -855,9 +875,99 @@ function pause() {
   };
 }
 
+/* ---------- records: lifetime stats and achievements (kept in this browser) ---------- */
+const ACH = [
+  {id:"named",       name:"A Fresh Name",        desc:"Write your name in the register."},
+  {id:"tutorial",    name:"Mothwick's Pupil",    desc:"Finish the tutorial."},
+  {id:"first-win",   name:"First Victory",       desc:"Win a Daily Run."},
+  {id:"wins-5",      name:"Seasoned Wordsmith",  desc:"Win 5 Daily Runs."},
+  {id:"wins-10",     name:"Keeper of the Stacks",desc:"Win 10 Daily Runs."},
+  {id:"untouched",   name:"Untouched",           desc:"Win a Daily Run without losing a single heart."},
+  {id:"no-spells",   name:"Pure Thought",        desc:"Win a Daily Run without casting a spell."},
+  {id:"frugal",      name:"Waste Not",           desc:"Win a Daily Run casting 3 spells or fewer."},
+  {id:"streak-3",    name:"Three in a Row",      desc:"Play today's Daily Run 3 days running."},
+  {id:"streak-7",    name:"A Week of Words",     desc:"Play today's Daily Run 7 days running."},
+  {id:"streak-14",   name:"Fortnight Faithful",  desc:"Play today's Daily Run 14 days running."},
+  {id:"archive-3",   name:"Dusty Pages",         desc:"Play 3 runs from the Archive."},
+  {id:"practice-5",  name:"Warming Up",          desc:"Banish 5 monsters in one Practice run."},
+  {id:"practice-10", name:"In the Flow",         desc:"Banish 10 monsters in one Practice run."},
+  {id:"practice-20", name:"Unstoppable",         desc:"Banish 20 monsters in one Practice run."},
+  {id:"banish-50",   name:"Fifty Names",         desc:"Banish 50 monsters in total."},
+  {id:"banish-200",  name:"Name Collector",      desc:"Banish 200 monsters in total."},
+  {id:"unaided-10",  name:"Sharp Mind",          desc:"Banish 10 monsters without casting a spell on them."},
+  {id:"spells-50",   name:"Spellslinger",        desc:"Cast 50 spells."},
+  {id:"last-gasp",   name:"By a Thread",         desc:"Banish a monster with only 1 heart left."},
+  {id:"quick",       name:"Quick Quill",         desc:"Banish a monster within 5 seconds of meeting it."},
+  {id:"jackpot",     name:"Jackpot",             desc:"Cast a spell whose word turns out to be the True Name."},
+  {id:"full-name",   name:"Written Out",         desc:"Let your spells write out a monster's whole name."},
+];
+const statsGet = () => Object.assign({banished:0, spells:0, unaided:0, archive:0, bestStreak:0}, store.get("stats", {}));
+function statsAdd(k, n = 1) { const st = statsGet(); st[k] = (st[k] || 0) + n; store.set("stats", st); return st[k]; }
+function dailyTotals() {
+  let played = 0, won = 0;
+  for (const d of DAILIES) { const r = store.get(runKey(d), null); if (r) { played++; if (r.won) won++; } }
+  return {played, won};
+}
+let toastQ = [], toastOn = false;
+function unlock(id, silent = false) {
+  const got = store.get("ach", {});
+  if (got[id]) return;
+  got[id] = dayKey(); store.set("ach", got);
+  const a = ACH.find(x => x.id === id);
+  if (!silent && a) { toastQ.push(a); nextToast(); }
+}
+function nextToast() {
+  if (toastOn || !toastQ.length) return;
+  const a = toastQ.shift(), t = $("#toast");
+  toastOn = true;
+  t.innerHTML = `<span class="seal on" aria-hidden="true">✓</span><span><small>Achievement unlocked</small>${a.name}</span>`;
+  t.hidden = false; t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  setTimeout(() => { t.hidden = true; toastOn = false; nextToast(); }, 3200);
+}
+// checks anything that can be worked out from saved progress; quiet on first load so old progress counts
+function syncAch(silent = false) {
+  const st = statsGet(), dt = dailyTotals(), u = id => unlock(id, silent);
+  if (store.get("name", "")) u("named");
+  if (store.get("tutDone", false)) u("tutorial");
+  if (dt.won >= 1) u("first-win");
+  if (dt.won >= 5) u("wins-5");
+  if (dt.won >= 10) u("wins-10");
+  const bestStreak = Math.max(st.bestStreak, streakNow());
+  if (bestStreak >= 3) u("streak-3");
+  if (bestStreak >= 7) u("streak-7");
+  if (bestStreak >= 14) u("streak-14");
+  if (st.archive >= 3) u("archive-3");
+  if (best >= 5) u("practice-5");
+  if (best >= 10) u("practice-10");
+  if (best >= 20) u("practice-20");
+  if (st.banished >= 50) u("banish-50");
+  if (st.banished >= 200) u("banish-200");
+  if (st.unaided >= 10) u("unaided-10");
+  if (st.spells >= 50) u("spells-50");
+}
+function records() {
+  const st = statsGet(), dt = dailyTotals(), got = store.get("ach", {});
+  const n = ACH.filter(a => got[a.id]).length;
+  showCard(`
+    <h2>Records</h2>
+    <div class="rec-stats">
+      <div><b>${dt.won}</b><span>Daily Runs won (of ${dt.played} played)</span></div>
+      <div><b>${streakNow()}</b><span>Current daily streak</span></div>
+      <div><b>${Math.max(st.bestStreak, streakNow())}</b><span>Best daily streak</span></div>
+      <div><b>${best}</b><span>Best Practice run</span></div>
+      <div><b>${st.banished}</b><span>Monsters banished</span></div>
+      <div><b>${st.spells}</b><span>Spells cast</span></div>
+    </div>
+    <h3 class="rec-h">Achievements <span>${n} of ${ACH.length}</span></h3>
+    <ul class="ach">${ACH.map(a => `<li class="${got[a.id] ? "got" : ""}"><span class="seal${got[a.id] ? " on" : ""}" aria-hidden="true">${got[a.id] ? "✓" : ""}</span><span><b>${a.name}</b>${a.desc}${got[a.id] ? `<small>Unlocked ${fmtDate(got[a.id])}</small>` : ""}</span></li>`).join("")}</ul>
+    <button class="btn plain" id="menuBtn">Back to menu</button>
+  `);
+  $("#menuBtn").onclick = menu;
+}
+
 /* ---------- the run ---------- */
 function freshRun() {
-  Object.assign(S, {calm:false, hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0, idx:0, isBoss:false, phase:0});
+  Object.assign(S, {calm:false, damaged:false, hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0, idx:0, isBoss:false, phase:0});
 }
 function startRun(mode) {
   S.mode = mode; foeRand = rand = Math.random;
@@ -882,6 +992,15 @@ function nextFoe(forced) {
 }
 function banish(how) {
   S.live = false; endSpell();
+  if (S.mode !== "tutorial") {
+    const n = statsAdd("banished"); if (n >= 50) unlock("banish-50"); if (n >= 200) unlock("banish-200");
+    if (!S.fightSpells && statsAdd("unaided") >= 10) unlock("unaided-10");
+    if (S.hearts === 1) unlock("last-gasp");
+    if (S.fightTime <= 5) unlock("quick");
+    if (how === "jackpot") unlock("jackpot");
+    if (how === "complete") unlock("full-name");
+    if (S.mode === "practice") { const b = S.banished + 1; if (b >= 5) unlock("practice-5"); if (b >= 10) unlock("practice-10"); if (b >= 20) unlock("practice-20"); }
+  }
   S.found = new Set(S.name);
   renderSlots(false, [...S.name]);
   const mark = S.fightSpells ? "🟨" : "🟩";
@@ -982,12 +1101,19 @@ function finishDaily(won) {
   if (!won) row.push("🟥");
   while (row.length < total) row.push("⬜");
   store.set(key, {won, row:row.slice(0, day.foes.length).join("") + " 👑 " + row.slice(day.foes.length).join(""),
-    spells:S.spellsTotal, time:Math.round(S.runTime), hearts:S.hearts, foe:S.foe.n, name:S.name, boss:S.isBoss, phase:S.phase});
+    spells:S.spellsTotal, time:Math.round(S.runTime), hearts:S.hearts, foe:S.foe.n, name:S.name, boss:S.isBoss, phase:S.phase, damaged:S.damaged});
   if (day.date === dayKey()) {
     const s = store.get("streak", null), today = day.date;
     const count = !s ? 1 : s.last === today ? s.count : s.last === yesterdayKey() ? s.count + 1 : 1;
     store.set("streak", {last:today, count});
+    const st = statsGet(); if (count > st.bestStreak) { st.bestStreak = count; store.set("stats", st); }
+  } else statsAdd("archive");
+  if (won) {
+    if (!S.damaged) unlock("untouched");
+    if (S.spellsTotal === 0) unlock("no-spells");
+    if (S.spellsTotal <= 3) unlock("frugal");
   }
+  syncAch();
 }
 function dailyResult(day, fresh) {
   const r = store.get(runKey(day), null); if (!r) return menu();
@@ -1138,7 +1264,7 @@ function lessonWon() {
   const n = S.tut;
   if (n === 1) return playScene(T.after1, () => lesson(2));
   if (n === 2) return playScene(T.after2, () => lesson(3));
-  store.set("tutDone", true);
+  store.set("tutDone", true); unlock("tutorial");
   playScene(T.won, () => {
     showCard(`<h2>Tutorial complete</h2><p>You're ready, Wordsmith ${Cap(store.get("name", ""))}. Today's Daily Run is waiting on the menu.</p><button class="btn sk" id="menuBtn">Back to menu</button>`);
     $("#menuBtn").onclick = menu;
@@ -1208,7 +1334,7 @@ function showNaming() {
       <button class="btn sk" id="yesBtn">Yes, that's my name</button>
       <button class="btn plain" id="noBtn">Let me think again</button>
     `);
-    $("#yesBtn").onclick = () => { store.set("name", w); playScene(T.named, () => lesson(1)); };
+    $("#yesBtn").onclick = () => { store.set("name", w); unlock("named"); playScene(T.named, () => lesson(1)); };
     $("#noBtn").onclick = showNaming;
   };
   $("#rerollBtn").onclick = () => { if (!nm.rerolls) return; nm.rerolls--; nm.rules = makeNameRule(); showNaming(); };
@@ -1216,6 +1342,7 @@ function showNaming() {
 }
 
 function attack() {
+  S.damaged = true;
   S.hearts = Math.max(0, S.hearts - S.foe.dmg);
   renderHearts();
   S.lunge = 0.4;
@@ -1275,6 +1402,7 @@ function doSpell() {
 
   // the spell is cast
   S.ink--; S.used.add(w); S.lastSpell = w; S.fightSpells++; S.spellsTotal++;
+  if (S.mode !== "tutorial" && statsAdd("spells") >= 50) unlock("spells-50");
   renderInk();
   if (w === S.name) return banish("jackpot");
   const uniq = [...new Set(w)];
@@ -1496,6 +1624,7 @@ function paint(ctx, W, Hh, dpr, L, lunge, scrib) {
 
 /* ---------- boot ---------- */
 function boot() {
+  syncAch(true);
   S.foe = FOES[0]; [S.name, S.clue] = S.foe.names[0]; S.rule = null; S.casting = false;
   renderAll(); renderTimers(); say("");
   menu();
