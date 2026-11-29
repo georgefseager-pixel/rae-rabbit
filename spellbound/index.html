@@ -1263,7 +1263,7 @@ function lesson(n) {
   S.mode = "tutorial"; S.tut = n; foeRand = rand = Math.random;
   freshRun();
   S.calm = L.calm;
-  nextFoe(L.foe || {...FOES.find(f => f.n === "Ink Imp"), every:24});
+  nextFoe(L.foe || {...FOES.find(f => f.n === "Ink Imp"), every:24, names:[["spill", "What happens when you knock over a pot of ink."]]});
   say(L.hint, "good");
 }
 function lessonWon() {
