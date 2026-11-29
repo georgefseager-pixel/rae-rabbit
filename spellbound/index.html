@@ -226,7 +226,7 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
   <p class="clue" id="clue">“What it chases, and what it fears.”</p>
   <div class="slots" id="slots" aria-label="True Name"></div>
 
-  <div class="note sk" id="note">
+  <div class="note sk" id="note" hidden>
     <div class="note-head">Spell rule <span id="noteCost">1 ink · reveals 1 letter</span></div>
     <ul id="ruleList"></ul>
   </div>
@@ -236,8 +236,8 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 
   <div class="kb" id="kb"></div>
   <div class="actions">
-    <button class="act sk" id="solveBtn"><span>Solve</span><i class="cd"></i></button>
-    <button class="act spell sk" id="spellBtn"><span>Spell</span><small id="spellCost">1 ink</small><i class="cd"></i></button>
+    <button class="act sk" id="solveBtn"><span id="solveLbl">Solve</span><i class="cd"></i></button>
+    <button class="act spell sk" id="spellBtn"><span id="spellLbl">Spell</span><small id="spellCost">1 ink</small><i class="cd"></i></button>
   </div>
 
   <div class="slash" id="slash"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M18 20 Q40 45 70 82"/><path d="M30 14 Q52 40 82 74"/><path d="M42 10 Q62 34 90 62"/></svg></div>
@@ -292,7 +292,7 @@ Promise.resolve().then(() => JSON.parse(document.getElementById("words").textCon
 const S = {
   live:false, paused:false, hearts:MAX_HEARTS, ink:START_INK, regen:0,
   foeN:0, foe:null, name:"", found:new Set(), known:new Set(), out:new Set(),
-  atk:0, cd:0, input:"", used:new Set(), lastSpell:null, rule:null,
+  atk:0, cd:0, input:"", casting:false, used:new Set(), lastSpell:null, rule:null,
   bag:[], fightTime:0, fightSpells:0, banished:0, lunge:0, scrib:0,
 };
 let best = 0;
@@ -401,11 +401,14 @@ function renderSlots(reveal = false, fresh = []) {
   }).join("");
 }
 function renderRule() {
+  $("#note").hidden = !S.casting;
+  if (!S.rule) { $("#ruleList").innerHTML = ""; return; }
   $("#ruleList").innerHTML = S.rule.parts.map((p, i) => `<li data-i="${i}"><span class="box"></span><span>${p.t}</span></li>`).join("");
   liveRule();
 }
 function liveRule() {
   const w = S.input;
+  if (!S.rule) return;
   document.querySelectorAll("#ruleList li").forEach((li, i) => {
     li.classList.toggle("ok", w.length > 0 && S.rule.parts[i].f(w));
   });
@@ -442,8 +445,10 @@ function renderTimers() {
   document.querySelectorAll(".act .cd").forEach(el => el.style.width = cdPct + "%");
   $("#solveBtn").classList.toggle("cooling", S.cd > 0);
   $("#spellBtn").classList.toggle("cooling", S.cd > 0);
-  $("#spellBtn").classList.toggle("empty", S.ink < 1);
-  $("#spellCost").textContent = S.ink < 1 ? "no ink" : "1 ink";
+  $("#spellBtn").classList.toggle("empty", !S.casting && S.ink < 1);
+  $("#solveLbl").textContent = S.casting ? "Fizzle" : "Solve";
+  $("#spellLbl").textContent = S.casting ? "Cast" : "Spell";
+  $("#spellCost").textContent = S.casting ? "" : S.ink < 1 ? "no ink" : "1 ink";
   $("#regen").style.width = (S.ink >= MAX_INK ? 0 : (S.regen / INK_EVERY) * 100) + "%";
 }
 
@@ -456,11 +461,11 @@ function startCard() {
     <p class="lead">Every monster hides a True Name. Write it and it's banished.</p>
     <ul class="how">
       <li data-n="1"><span><b>Solve</b>: write your guess at the name. Wrong guesses waste the action.</span></li>
-      <li data-n="2"><span><b>Spell</b>: write any real word that fits the yellow rule. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name.</span></li>
-      <li data-n="3"><span>A spell that breaks the rule, isn't a real word, or was already used this run is wasted.</span></li>
+      <li data-n="2"><span><b>Spell</b>: commit to casting and a random rule appears. Write any real word that fits it and press <b>Cast</b>. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name.</span></li>
+      <li data-n="3"><span>Once you've pressed Spell there's no backing out. A word that breaks the rule, isn't a real word, or was already used this run is wasted, and so is a spell you <b>Fizzle</b>.</span></li>
       <li data-n="4"><span>After every action your quill needs ${COOLDOWN} seconds. The monster attacks on its own timer, so think fast.</span></li>
     </ul>
-    <p class="small">Vowels are A E I O U. Ink refills slowly. Each win heals 1 heart and gives 1 ink. On a keyboard: Enter solves, Shift+Enter spells, Esc pauses.</p>
+    <p class="small">Vowels are A E I O U. Ink refills slowly. Each win heals 1 heart and gives 1 ink. On a keyboard: Enter solves (or casts), Shift+Enter starts a spell, Esc pauses.</p>
     <button class="btn sk" id="startBtn" disabled>Loading dictionary…</button>
     ${best ? `<p class="small" style="margin:10px 0 0;text-align:center">Best run: ${best} banished</p>` : ""}
   `);
@@ -499,7 +504,7 @@ function nextFoe() {
   S.name = S.foe.name;
   S.found = new Set(); S.known = new Set(); S.out = new Set();
   S.atk = 0; S.cd = 0; S.input = ""; S.fightTime = 0; S.fightSpells = 0; S.scrib = 0; S.lunge = 0;
-  S.rule = makeRule();
+  S.casting = false; S.rule = null;
   renderAll(); renderTimers();
   say(`A ${S.foe.n} appears! Its name has ${S.name.length} letters.`);
   hideCard();
@@ -507,7 +512,7 @@ function nextFoe() {
   drawFoe();
 }
 function banish(how) {
-  S.live = false;
+  S.live = false; endSpell();
   S.found = new Set(S.name);
   renderSlots(false, [...S.name]);
   S.banished++;
@@ -535,7 +540,7 @@ function banish(how) {
   }, reduce ? 300 : 1100);
 }
 function lose() {
-  S.live = false;
+  S.live = false; endSpell();
   renderSlots(true);
   setTimeout(() => {
     showCard(`
@@ -578,19 +583,29 @@ function doSolve() {
   if (w === S.name) return banish("solve");
   wasted(`${UP(w)} isn't its name. Action wasted.`);
 }
-function doSpell() {
+function endSpell() { S.casting = false; S.rule = null; renderRule(); }
+function commitSpell() {
   if (blocked()) return;
   if (S.ink < 1) return say("You're out of ink. It refills slowly.");
+  S.casting = true; S.rule = makeRule(); S.input = "";
+  renderRule(); renderEntry(); renderTimers();
+  say("Committed! Write a word that fits, then Cast.", "good");
+}
+function fizzle() {
+  if (!S.live || S.paused || !S.casting) return;
+  endSpell(); S.cd = COOLDOWN; S.input = ""; renderEntry();
+  wasted("Your spell fizzled. Action wasted.");
+}
+function doSpell() {
+  if (!S.live || S.paused) return;
+  if (!S.casting) return commitSpell();
   const w = S.input;
   if (!w) return say("Write a word that fits the rule first.");
-  S.cd = COOLDOWN;
+  const rule = S.rule;
+  endSpell(); S.cd = COOLDOWN; S.input = ""; renderEntry();
   if (w.length < MIN_SPELL) return wasted(`Spells need at least ${MIN_SPELL} letters. Wasted.`);
-  const bad = S.rule.parts.findIndex(p => !p.f(w));
-  if (bad >= 0) {
-    const li = document.querySelector(`#ruleList li[data-i="${bad}"]`);
-    if (li) { li.classList.remove("bad"); void li.offsetWidth; li.classList.add("bad"); setTimeout(() => li.classList.remove("bad"), 1600); }
-    return wasted(`${UP(w)} breaks the rule: ${S.rule.parts[bad].t.replace(/<[^>]+>/g, "")}. Wasted.`);
-  }
+  const bad = rule.parts.findIndex(p => !p.f(w));
+  if (bad >= 0) return wasted(`${UP(w)} breaks the rule: ${rule.parts[bad].t.replace(/<[^>]+>/g, "")}. Wasted.`);
   if (S.used.has(w)) return wasted(`You've already spelled ${UP(w)} this run. Wasted.`);
   if (!VALID.has(w)) return wasted(`${UP(w)} isn't in the dictionary. Wasted.`);
 
@@ -609,9 +624,7 @@ function doSpell() {
   if (fresh.length) say(`Spell cast! It wrote ${fresh.map(UP).join(" and ")} into the name.${others.length ? ` ${others.map(UP).join(", ")} ${others.length > 1 ? "are" : "is"} in it too.` : ""}`, "good");
   else if (inName.length) say("Spell cast, but its letters are already written in.", "good");
   else say(`Spell cast! None of ${UP(w)}'s letters are in the name.`, "good");
-  S.input = "";
   if ([...S.name].every(c => S.found.has(c))) return banish("complete");
-  S.rule = makeRule(); renderRule(); renderEntry();
 }
 function typeKey(k) {
   if (!S.live || S.paused) return;
@@ -628,7 +641,7 @@ $("#kb").addEventListener("pointerdown", e => {
   e.preventDefault(); typeKey(b.dataset.k);
 });
 $("#kb").addEventListener("click", e => { if (e.detail === 0) { const b = e.target.closest(".key"); if (b) typeKey(b.dataset.k); } });
-$("#solveBtn").onclick = doSolve;
+$("#solveBtn").onclick = () => S.casting ? fizzle() : doSolve();
 $("#spellBtn").onclick = doSpell;
 $("#pauseBtn").onclick = pause;
 document.addEventListener("keydown", e => {
@@ -638,7 +651,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (e.key === "Escape") { pause(); return; }
-  if (e.key === "Enter") { e.preventDefault(); e.shiftKey ? doSpell() : doSolve(); return; }
+  if (e.key === "Enter") { e.preventDefault(); S.casting || e.shiftKey ? doSpell() : doSolve(); return; }
   if (e.key === "Backspace") { e.preventDefault(); typeKey("back"); return; }
   if (/^[a-zA-Z]$/.test(e.key)) typeKey(e.key.toLowerCase());
 });
@@ -805,7 +818,7 @@ function drawFoe() {
 
 /* ---------- boot ---------- */
 function boot() {
-  S.foe = FOES[0]; S.name = S.foe.name; S.rule = {parts:[{t:"Starts with <b>BR</b>", f:w => w.startsWith("br")}, {t:"At least 6 letters", f:w => w.length >= 6}]};
+  S.foe = FOES[0]; S.name = S.foe.name; S.rule = null; S.casting = false;
   renderAll(); renderTimers(); say("");
   startCard();
   requestAnimationFrame(t => { last = t; sizeCanvas(); drawFoe(); requestAnimationFrame(loop); });
