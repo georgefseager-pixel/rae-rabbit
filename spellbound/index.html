@@ -1463,7 +1463,7 @@ function skipTutorial() {
 }
 function finishSkip() {
   skippingTut = false;
-  store.set("tutDone", true);
+  store.set("tutDone", true); unlock("tutorial");
   showCard(`<h2>Tutorial skipped</h2><p>Welcome, Wordsmith ${Cap(store.get("name", ""))}. If you ever want Mothwick's lessons, the tutorial is waiting at the top of the Archive.</p><button class="btn sk" id="menuBtn">To the menu</button>`);
   $("#menuBtn").onclick = menu;
 }
