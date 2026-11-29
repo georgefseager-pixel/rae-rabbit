@@ -181,6 +181,8 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 b.red{font-weight:400;letter-spacing:.08em}
 .menu{display:grid;gap:2px;margin:4px 0 10px}
 .arc{display:grid;gap:2px;margin:4px 0 6px}
+.badge{position:absolute;top:-7px;left:-7px;width:24px;height:24px;border-radius:50% 46% 52% 48%;background:var(--red);color:var(--paper);font-family:var(--f-hand);font-size:1.05rem;line-height:24px;text-align:center;transform:rotate(-8deg);box-shadow:1px 2px 0 var(--shade);z-index:1}
+.btn{position:relative}
 .rec-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin:4px 0 14px}
 .rec-stats div{display:flex;flex-direction:column;line-height:1.15}
 .rec-stats b{font-family:var(--f-hand);font-weight:400;font-size:1.7rem;line-height:1;color:var(--red);font-variant-numeric:tabular-nums}
@@ -809,18 +811,18 @@ function menu() {
         : rec
         ? `<button class="btn alt sk done" id="dailyBtn"><span class="stamp">Done today</span>Daily Run #${dailyNum(today)}<small>${today.title} · ${rec.won ? "you won" : "you fell"}. Tap to see your result.</small><small class="next-run"></small></button>`
         : `<button class="btn sk" id="dailyBtn">Daily Run #${dailyNum(today)}<small>${today.title} · not played yet</small></button>`}
-      <button class="btn alt sk" id="storyBtn">Tutorial<small>${tutDone() ? "Complete" : "Learn the ropes with Mothwick"}</small></button>
-      <button class="btn alt sk" id="practiceBtn">Practice<small>Endless, with familiar monsters</small></button>
-      <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}</small></button>
-      <button class="btn alt sk" id="recordsBtn">Records<small>${ACH.filter(a => store.get("ach", {})[a.id]).length} of ${ACH.length} achievements</small></button>
+      ${tutDone() ? "" : `<button class="btn alt sk" id="storyBtn"><span class="badge" aria-label="New">!</span>Tutorial<small>Learn the ropes with Mothwick</small></button>`}
+      <button class="btn alt sk" id="practiceBtn">Endless<small>Familiar monsters, for as long as you last</small></button>
+      <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}${tutDone() ? " · the Tutorial" : ""}</small></button>
+      <button class="btn alt sk" id="recordsBtn">${store.get("achNew", false) ? '<span class="badge" aria-label="New">!</span>' : ""}Records<small>${ACH.filter(a => store.get("ach", {})[a.id]).length} of ${ACH.length} achievements</small></button>
       <button class="btn plain" id="howBtn">How to play</button>
     </div>
-    <p class="small center">${st ? `Daily streak: ${st} day${st > 1 ? "s" : ""}` : "Play today's Daily Run to start a streak."}${best ? ` · Best practice run: ${best}` : ""}</p>
+    <p class="small center">${st ? `Daily streak: ${st} day${st > 1 ? "s" : ""}` : "Play today's Daily Run to start a streak."}${best ? ` · Best Endless run: ${best}` : ""}</p>
     ${wordsOk ? "" : '<p class="small center red">The dictionary failed to load, so spells won\'t work.</p>'}
   `);
   if (today) $("#dailyBtn").onclick = () => rec ? dailyResult(today, false) : startDaily(today);
   menuDay = dayKey(); tickNextRun();
-  $("#storyBtn").onclick = tutorialStart;
+  if (!tutDone()) $("#storyBtn").onclick = tutorialStart;
   $("#practiceBtn").onclick = () => startRun("practice");
   $("#archiveBtn").onclick = archive;
   $("#recordsBtn").onclick = records;
@@ -834,10 +836,12 @@ function archive() {
   showCard(`
     <h2>Archive</h2>
     <p class="small">Past Daily Runs. You get one attempt at each, and they don't affect your streak.</p>
+    ${tutDone() ? '<div class="arc"><button class="btn alt sk" id="tutReplayBtn">Tutorial<small>Go through Mothwick\'s lessons again</small></button></div>' : ""}
     <div class="arc">${past.map(d => { const r = store.get(runKey(d), null); return `<button class="btn alt sk" data-d="${d.date}">#${dailyNum(d)} · ${d.title}<small>${fmtDate(d.date)} · ${r ? (r.won ? "won" : "fell") : "not played yet"}</small></button>`; }).join("") || "<p>No past runs yet.</p>"}</div>
     <button class="btn plain" id="menuBtn">Back to menu</button>
   `);
-  document.querySelectorAll(".arc .btn").forEach(b => b.onclick = () => {
+  if (tutDone()) $("#tutReplayBtn").onclick = () => playScene(T.named.slice(1), () => lesson(1));
+  document.querySelectorAll(".arc .btn[data-d]").forEach(b => b.onclick = () => {
     const d = DAILIES.find(x => x.date === b.dataset.d);
     store.get(runKey(d), null) ? dailyResult(d, false) : startDaily(d);
   });
@@ -895,9 +899,9 @@ const ACH = [
   {id:"streak-7",    name:"A Week of Words",     desc:"Play today's Daily Run 7 days running."},
   {id:"streak-14",   name:"Fortnight Faithful",  desc:"Play today's Daily Run 14 days running."},
   {id:"archive-3",   name:"Dusty Pages",         desc:"Play 3 runs from the Archive."},
-  {id:"practice-5",  name:"Warming Up",          desc:"Banish 5 monsters in one Practice run."},
-  {id:"practice-10", name:"In the Flow",         desc:"Banish 10 monsters in one Practice run."},
-  {id:"practice-20", name:"Unstoppable",         desc:"Banish 20 monsters in one Practice run."},
+  {id:"practice-5",  name:"Warming Up",          desc:"Banish 5 monsters in one Endless run."},
+  {id:"practice-10", name:"In the Flow",         desc:"Banish 10 monsters in one Endless run."},
+  {id:"practice-20", name:"Unstoppable",         desc:"Banish 20 monsters in one Endless run."},
   {id:"banish-50",   name:"Fifty Names",         desc:"Banish 50 monsters in total."},
   {id:"banish-200",  name:"Name Collector",      desc:"Banish 200 monsters in total."},
   {id:"unaided-10",  name:"Sharp Mind",          desc:"Banish 10 monsters without casting a spell on them."},
@@ -920,7 +924,7 @@ function unlock(id, silent = false) {
   if (got[id]) return;
   got[id] = dayKey(); store.set("ach", got);
   const a = ACH.find(x => x.id === id);
-  if (!silent && a) { toastQ.push(a); nextToast(); }
+  if (!silent && a) { toastQ.push(a); nextToast(); store.set("achNew", true); }
 }
 function nextToast() {
   if (toastOn || !toastQ.length) return;
@@ -952,6 +956,7 @@ function syncAch(silent = false) {
   if (st.spells >= 50) u("spells-50");
 }
 function records() {
+  store.set("achNew", false);
   const st = statsGet(), dt = dailyTotals(), got = store.get("ach", {});
   const n = ACH.filter(a => got[a.id]).length;
   showCard(`
@@ -960,7 +965,7 @@ function records() {
       <div><b>${dt.won}</b><span>Daily Runs won (of ${dt.played} played)</span></div>
       <div><b>${streakNow()}</b><span>Current daily streak</span></div>
       <div><b>${Math.max(st.bestStreak, streakNow())}</b><span>Best daily streak</span></div>
-      <div><b>${best}</b><span>Best Practice run</span></div>
+      <div><b>${best}</b><span>Best Endless run</span></div>
       <div><b>${st.banished}</b><span>Monsters banished</span></div>
       <div><b>${st.spells}</b><span>Spells cast</span></div>
     </div>
@@ -1066,7 +1071,7 @@ function lose() {
       <p>The ${S.foe.n}'s True Name was</p>
       <div class="big-name">${S.name}</div>
       <div class="stats"><span>Banished this run: ${S.banished}</span><span>Best: ${best}</span></div>
-      <button class="btn sk" id="againBtn">Another practice run</button>
+      <button class="btn sk" id="againBtn">Another Endless run</button>
       <button class="btn plain" id="menuBtn">Back to menu</button>
     `);
     $("#againBtn").onclick = () => startRun("practice");
@@ -1153,7 +1158,7 @@ function dailyResult(day, fresh) {
   tickNextRun();
 }
 
-/* ---------- tutorial: one sitting with Mothwick, three practice fights in a row ---------- */
+/* ---------- tutorial: one sitting with Mothwick, three training fights in a row ---------- */
 const MOTH = {body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"grin", friendly:1, specs:1};
 const M = t => ({who:"moth", t}), N = t => ({t});
 const T = {
@@ -1203,7 +1208,7 @@ const T = {
     M("Every day there's a new <b>Daily Run</b>: five monsters, then a <b>boss</b>."),
     M("A boss has <b>three True Names</b>, one after another. It gets faster with each one you write."),
     M("Everyone gets the same Daily Run, and you only get <b>one try</b>. Win it, and you can share how you did."),
-    M("Missed a day? Old runs wait in the <b>Archive</b>. And <b>Practice</b> lets you fight for as long as you like."),
+    M("Missed a day? Old runs wait in the <b>Archive</b>. And <b>Endless</b> lets you fight for as long as you like."),
     {...M("That's everything, {name}. The library is counting on you."), go:"Finish"},
   ],
   lost: [
@@ -1272,7 +1277,7 @@ function lessonWon() {
   if (n === 2) return playScene(T.after2, () => lesson(3));
   store.set("tutDone", true); unlock("tutorial");
   playScene(T.won, () => {
-    showCard(`<h2>Tutorial complete</h2><p>You're ready, Wordsmith ${Cap(store.get("name", ""))}. Today's Daily Run is waiting on the menu.</p><button class="btn sk" id="menuBtn">Back to menu</button>`);
+    showCard(`<h2>Tutorial complete</h2><p>You're ready, Wordsmith ${Cap(store.get("name", ""))}. Today's Daily Run is waiting on the menu. You can replay the tutorial any time from the Archive.</p><button class="btn sk" id="menuBtn">Back to menu</button>`);
     $("#menuBtn").onclick = menu;
   });
 }
