@@ -177,6 +177,8 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 .red{color:var(--red)}
 b.red{font-weight:400;letter-spacing:.08em}
 .menu{display:grid;gap:2px;margin:4px 0 10px}
+.arc{display:grid;gap:2px;margin:4px 0 6px}
+.arc .btn{font-size:.85rem}
 .scene .portrait{height:140px;position:relative}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%}
 .speaker{font-family:var(--f-title);font-size:.8rem;color:var(--red);margin-bottom:4px}
@@ -376,6 +378,176 @@ const FOES = [
     ["sting", "A bee's last word."]]},
 ];
 
+/* ---------- Daily Runs: hand-written, one of a kind. Five foes, then a boss with three True Names. ---------- */
+const F = (n, every, dmg, look, name, clue) => ({n, every, dmg, look, name, clue});
+const B = (n, every, look, phases) => ({n, every, dmg:1, look, phases});
+const DAILIES = [
+  {date:"2026-11-15", title:"The Flooded Reading Room", foes:[
+    F("Grey Wisp", 15, 1, {body:[.22,.28], ghost:1, eyes:2, mouth:"o", drip:1}, "rain", "It falls without a scratch, and is cheered by gardens and cursed by picnics."),
+    F("Damp Rat", 14, 1, {body:[.3,.22], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, "cheese", "Grated, crumbled or melted, and a mouse's whole ambition."),
+    F("Soggy Ledger", 17, 1, {body:[.3,.3], hourglass:0, eyes:2, mouth:"line", arms:1, legs:2, drip:1}, "tears", "Salt water that falls without a cloud."),
+    F("Sodden Golem", 20, 2, {body:[.36,.3], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1, drip:1}, "umbrella", "It opens in a storm and shuts when the sun comes out."),
+    F("Drain Eel", 16, 1, {body:[.2,.18], serpent:1, eyes:2, mouth:"o"}, "spiral", "The shape of a snail's house: always turning, never closing."),
+  ], boss:B("The Drowned Archivist", 21, {body:[.3,.34], ghost:1, eyes:3, mouth:"teeth", arms:1, crown:1, drip:1}, [
+    ["weeping", "Like a willow bending to the water, or a mourner by a grave."],
+    ["salt", "Spilled for bad luck, and the reason sea water won't quench a thirst."],
+    ["tide", "It turns twice a day and waits for no one."]])},
+
+  {date:"2026-11-16", title:"The Clocktower Stair", foes:[
+    F("Copper Beetle", 14, 1, {body:[.3,.24], shell:1, antennae:1, eyes:2, mouth:"line", legs:4}, "second", "It comes after first, and sixty of them make a minute."),
+    F("Cog Hound", 15, 1, {body:[.33,.24], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1, heavy:1}, "iron", "It rusts in the rain, it's in your blood, and you strike it while it's hot."),
+    F("Rafter Bat", 16, 1, {body:[.2,.22], wings:"bat", ears:1, eyes:2, mouth:"teeth"}, "bell", "It has a tongue but no mouth, and only speaks when struck."),
+    F("Gear Crab", 17, 1, {body:[.32,.22], eyes:2, mouth:"grin", arms:1, legs:4, spikes:1}, "ladder", "You climb it rung by rung, but never walk beneath it."),
+    F("Spring Imp", 15, 1, {body:[.2,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}, "coil", "What a serpent makes before it strikes, and a spring before it leaps."),
+  ], boss:B("The Twelfth Hour", 21, {body:[.3,.34], hourglass:1, eyes:2, arms:1, legs:2, crown:1}, [
+    ["hollow", "Empty inside, like a broken promise or a tree an owl calls home."],
+    ["brass", "Gold to a fool's eye. A band can be made of it, and so can nerve."],
+    ["heart", "It breaks without falling and beats without hands."]])},
+
+  {date:"2026-11-17", title:"The Candlewax Cellars", foes:[
+    F("Wax Slug", 18, 1, {body:[.34,.2], antennae:1, eyes:2, mouth:"o", drip:1}, "honey", "Sweeter than sugar, made by thousands, and it never spoils."),
+    F("Wick Sprite", 14, 1, {body:[.2,.24], ghost:1, flame:1, eyes:2, mouth:"grin"}, "lantern", "A cage for a light."),
+    F("Ash Toad", 16, 1, {body:[.34,.24], eyes:2, big:1, mouth:"grin", legs:2, heavy:1}, "chimney", "A tall throat on the roof that breathes out smoke."),
+    F("Red Mite", 14, 1, {body:[.24,.22], wings:"bee", antennae:1, eyes:2, mouth:"o", legs:4}, "spark", "The start of a fire, or of an idea."),
+    F("Tallow Ghoul", 19, 2, {body:[.26,.32], ghost:1, eyes:2, mouth:"teeth", arms:1, drip:1}, "melt", "What snow does in spring, and a cold heart does at kindness."),
+  ], boss:B("The Waxen Queen", 21, {body:[.28,.34], ghost:1, flame:1, eyes:2, mouth:"line", arms:1, crown:1}, [
+    ["last", "Final in the line, and also a shoemaker's wooden foot."],
+    ["light", "Fast enough to cross the world in a heartbeat, yet a closed eyelid stops it."],
+    ["fading", "What old ink, old roses and old memories are all slowly doing."]])},
+
+  {date:"2026-11-18", title:"The Hedge Maze", foes:[
+    F("Hedge Hare", 14, 1, {body:[.26,.28], ears:1, eyes:2, mouth:"line", legs:2, spikes:1}, "shears", "Two blades, one hinge, and every hedge's barber."),
+    F("Green Knight", 18, 2, {body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1, spikes:1}, "prickle", "A small sharp point on a hedgehog or a holly leaf."),
+    F("Gravel Wyrm", 17, 1, {body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}, "path", "Something you follow that never moves."),
+    F("Riddle Fox", 15, 1, {body:[.3,.24], ears:1, eyes:2, mouth:"grin", legs:4, tail:1}, "clever", "Quick-witted, and sometimes too much so for its own good."),
+    F("Ivy Wraith", 16, 1, {body:[.22,.3], ghost:1, eyes:2, mouth:"o", arms:1, spikes:1}, "climb", "What a cat does up a tree, and a mountaineer up a peak."),
+  ], boss:B("The Maze Warden", 21, {body:[.3,.32], helmet:1, eyes:2, arms:1, legs:2, sword:1, spikes:1}, [
+    ["lost", "Neither found nor kept, like the odd sock or a wandering sheep."],
+    ["walls", "Hedges that have hardened their hearts. They have ears, they say."],
+    ["thread", "What a hero unspooled in the labyrinth to find his way back."]])},
+
+  {date:"2026-11-19", title:"The Astronomer's Attic", foes:[
+    F("Silver Mite", 14, 1, {body:[.2,.2], antennae:1, eyes:1, mouth:"o", legs:4, spikes:1}, "comet", "A traveller with a long tail that visits only once a lifetime."),
+    F("Glass Wraith", 16, 1, {body:[.22,.3], ghost:1, eyes:1, big:1, mouth:"line", specs:1}, "focus", "What a lens finds and a wandering mind loses."),
+    F("Orrery Spider", 15, 1, {body:[.24,.22], eyes:3, mouth:"teeth", legs:6}, "globe", "The whole world, small enough to spin on a desk."),
+    F("Violet Nebula", 17, 1, {body:[.3,.24], ghost:1, eyes:2, mouth:"o", tentacles:5}, "cloud", "A floating mountain that rains on everyone and belongs to no one."),
+    F("Night Jackal", 15, 1, {body:[.32,.24], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, "heavens", "Where the stars hang, and what you cry \"good\" to in surprise."),
+  ], boss:B("The Falling Star", 20, {body:[.26,.3], eyes:2, big:1, mouth:"o", spikes:1, flame:1, crown:1}, [
+    ["wish", "Blow out the candles, or watch a star fall, to make one."],
+    ["distant", "Far away, like a cold relative or a faint bell."],
+    ["gleam", "A brief bright shine, like the one in a plotting eye."]])},
+
+  {date:"2026-11-20", title:"The Cook's Larder", foes:[
+    F("Dust Pixie", 14, 1, {body:[.2,.24], wings:"bee", eyes:2, mouth:"grin", legs:2}, "sneeze", "A tickle that ends in a blessing."),
+    F("Jam Jar Mimic", 17, 1, {body:[.3,.32], eyes:2, mouth:"teeth", arms:1, cap:1}, "preserve", "To keep something safe, or fruit sealed in a jar."),
+    F("Loaf Lurker", 16, 1, {body:[.36,.22], eyes:2, mouth:"grin", legs:4}, "crumb", "The trail children left through the forest in the old tale."),
+    F("Tin Djinn", 15, 1, {body:[.24,.28], ghost:1, eyes:2, mouth:"o", arms:1, horns:1}, "steam", "Water's ghost, rising from a boiling pot."),
+    F("Onion Ogre", 20, 2, {body:[.34,.32], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1, stripes:1}, "layers", "What an onion has, and a good story too."),
+  ], boss:B("The Glutton", 21, {body:[.38,.32], eyes:2, mouth:"teeth", arms:1, legs:2, heavy:1, crown:1}, [
+    ["feast", "A table that groans under the weight."],
+    ["bottomless", "Like a pit, or a cup the host keeps refilling."],
+    ["appetite", "It comes with eating, says the old proverb."]])},
+
+  {date:"2026-11-21", title:"The Moth-Eaten Wardrobe", foes:[
+    F("Button Crab", 15, 1, {body:[.3,.22], eyes:2, mouth:"line", arms:1, legs:4, shell:1}, "needle", "It has an eye but cannot see."),
+    F("Woollen Serpent", 16, 1, {body:[.2,.18], serpent:1, eyes:2, mouth:"grin", stripes:1}, "pair", "Two of a kind, like gloves that should never be parted."),
+    F("Grey Phantom", 17, 1, {body:[.26,.32], ghost:1, eyes:2, mouth:"line", arms:1, hat:1}, "hood", "Red Riding wore one, and so does a monk."),
+    F("Moss Toad", 15, 1, {body:[.32,.24], eyes:2, big:1, mouth:"grin", legs:2}, "soft", "What a whisper, a pillow and a heart for kittens all are."),
+    F("Lace Spider", 14, 1, {body:[.22,.2], eyes:3, mouth:"teeth", legs:6}, "knot", "Tie it and it holds. A sailor knows a hundred of them."),
+  ], boss:B("The Tailor of Rags", 21, {body:[.28,.34], eyes:2, mouth:"grin", arms:1, legs:2, hat:1, stripes:1, sword:1}, [
+    ["patchwork", "A quilt made of a hundred leftovers."],
+    ["stitch", "One in time saves nine."],
+    ["seam", "Where two pieces of cloth meet, and where a miner digs for coal."]])},
+
+  {date:"2026-11-22", title:"The Bell Garden", foes:[
+    F("Garden Bishop", 19, 1, {body:[.34,.22], shell:1, antennae:1, eyes:2, mouth:"o", hat:1}, "shell", "A house carried on the back, or one held to the ear to hear the sea."),
+    F("Meadow Imp", 14, 1, {body:[.2,.24], eyes:2, mouth:"grin", legs:2, arms:1, spikes:1}, "petals", "Pluck them one by one to learn if you are loved."),
+    F("Worm Scholar", 16, 1, {body:[.18,.18], serpent:1, eyes:2, mouth:"line", specs:1}, "soil", "What gardeners fuss over and worms eat their way through."),
+    F("Pollen Knight", 17, 2, {body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1, wings:"bee"}, "blossom", "What a tree wears briefly in spring before the fruit comes."),
+    F("Rook Sentinel", 14, 1, {body:[.26,.26], wings:"bird", beak:1, eyes:2, legs:2}, "seeds", "Small beginnings, sown in spring."),
+  ], boss:B("The Thornmother", 21, {body:[.3,.34], ghost:1, eyes:2, mouth:"teeth", arms:1, spikes:1, crown:1}, [
+    ["roots", "They hold a tree down and keep a family together."],
+    ["harvest", "Reaping what was sown, at summer's end."],
+    ["wilderness", "Untamed land where no garden was ever planted."]])},
+
+  {date:"2026-11-23", title:"The Map Room", foes:[
+    F("Chart Rat", 14, 1, {body:[.28,.22], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, "north", "Where the needle points and the cold wind comes from."),
+    F("Inkpot Octopus", 17, 1, {body:[.28,.26], eyes:2, big:1, mouth:"o", tentacles:6}, "island", "Land surrounded by water, where castaways count the days."),
+    F("Scroll Gremlin", 15, 1, {body:[.22,.26], ears:1, eyes:2, mouth:"grin", legs:2, arms:1}, "voyage", "A long journey by sea, wished \"bon\" at the start."),
+    F("Border Hound", 16, 1, {body:[.33,.24], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1, heavy:1}, "horizon", "The line you can sail towards forever and never reach."),
+    F("Legend Lizard", 15, 1, {body:[.3,.2], eyes:2, mouth:"line", legs:4, tail:1, spikes:1}, "coast", "Where the land stops and the sea starts arguing."),
+  ], boss:B("The Cartographer's Ghost", 21, {body:[.3,.34], ghost:1, eyes:2, mouth:"line", arms:1, specs:1, hat:1}, [
+    ["uncharted", "Not yet on any map."],
+    ["waters", "Troubled ones need oil poured on them, they say."],
+    ["beyond", "Further than far, on the other side of everything."]])},
+
+  {date:"2026-11-24", title:"The Frozen Chapel", foes:[
+    F("Icicle Bat", 14, 1, {body:[.2,.22], wings:"bat", ears:1, eyes:2, mouth:"teeth", spikes:1}, "frost", "Old Jack is said to nip at noses with it."),
+    F("Drift Sentinel", 18, 2, {body:[.3,.32], eyes:2, mouth:"line", arms:1, hat:1, heavy:1}, "carrot", "A snowman's nose, and the treat dangled before a donkey."),
+    F("Pale Wraith", 16, 1, {body:[.22,.3], ghost:1, eyes:2, mouth:"o", arms:1}, "choir", "Many voices singing as one, often from a loft."),
+    F("Chapel Golem", 20, 2, {body:[.36,.28], eyes:1, mouth:"line", arms:1, legs:2, heavy:1}, "kneel", "To bend down on both knees, like a knight being dubbed."),
+    F("Hailstone Imp", 14, 1, {body:[.2,.22], horns:1, eyes:2, mouth:"grin", legs:2, tail:1}, "pebble", "A small stone smoothed by the river."),
+  ], boss:B("The Winter Abbess", 21, {body:[.28,.34], ghost:1, eyes:2, mouth:"line", arms:1, hat:1, spikes:1}, [
+    ["snowfall", "What muffles every footstep overnight."],
+    ["vespers", "Evening prayers, sung as the light goes."],
+    ["solemn", "Serious and grave, like a vow or a funeral."]])},
+
+  {date:"2026-11-25", title:"The Puppet Theatre", foes:[
+    F("Wooden Dancer", 15, 1, {body:[.2,.28], eyes:2, mouth:"grin", arms:1, legs:2, antennae:1}, "strings", "What a wooden boy wished he didn't have."),
+    F("Painted Face", 16, 1, {body:[.3,.3], eyes:2, big:1, mouth:"grin", horns:1}, "disguise", "A false face worn to fool the guards."),
+    F("Curtain Ghost", 17, 1, {body:[.28,.32], ghost:1, eyes:2, mouth:"o", arms:1, stripes:1}, "applause", "The sound of many hands meeting at the end."),
+    F("Tumbling Rat", 14, 1, {body:[.26,.22], ears:1, eyes:2, mouth:"grin", legs:4, tail:1, hat:1}, "joker", "The wild card that laughs at all the others."),
+    F("Stage Fright", 15, 1, {body:[.22,.28], ghost:1, eyes:3, mouth:"teeth"}, "spotlight", "A circle of light that follows the star of the show."),
+  ], boss:B("The Puppeteer", 21, {body:[.26,.34], eyes:2, mouth:"grin", arms:1, legs:2, hat:1, antennae:1}, [
+    ["tangled", "Like hair in the wind, or a web of lies."],
+    ["mercy", "What a king may grant, and what the doomed beg for."],
+    ["encore", "What the audience shouts when they want it all again."]])},
+
+  {date:"2026-11-26", title:"The Alchemist's Laboratory", foes:[
+    F("Glitter Wisp", 14, 1, {body:[.2,.26], ghost:1, eyes:2, mouth:"o", spikes:1}, "gold", "What alchemists chased and fools mistook for glitter."),
+    F("Retort Imp", 15, 1, {body:[.22,.26], horns:1, eyes:2, mouth:"grin", arms:1, legs:2}, "bubble", "It floats, it shimmers, and one touch ends it."),
+    F("Brimstone Fiend", 19, 2, {body:[.3,.3], horns:1, eyes:2, mouth:"teeth", arms:1, legs:2, tail:1, heavy:1}, "fumes", "What a furious person does, and what rises from a foul pot."),
+    F("Speckled Toad", 17, 1, {body:[.32,.24], eyes:2, big:1, mouth:"line", legs:2, specs:1}, "stone", "The philosopher's one would turn lead to gold."),
+    F("Copper Wisp", 14, 1, {body:[.22,.26], ghost:1, eyes:1, mouth:"grin", flame:1}, "coin", "It has a head and a tail but no body."),
+  ], boss:B("The Transmuter", 21, {body:[.3,.34], eyes:2, mouth:"teeth", arms:1, legs:2, hat:1, specs:1}, [
+    ["leaden", "Heavy and dull grey, like a sky before rain or a weary step."],
+    ["change", "What you get back after paying, and what a caterpillar goes through."],
+    ["elixir", "A potion said to let the drinker live forever."]])},
+
+  {date:"2026-11-27", title:"The Sleeping Village", foes:[
+    F("Night Wisp", 16, 1, {body:[.3,.22], ghost:1, eyes:2, mouth:"o"}, "feather", "Light as one, yet a pillow full of them is heavy."),
+    F("Dusk Hound", 18, 1, {body:[.33,.24], ears:1, eyes:2, mouth:"o", legs:4, tail:1}, "tired", "Like an old joke, or a dog at the end of the day."),
+    F("Rooftop Crow", 15, 1, {body:[.24,.24], wings:"bird", beak:1, eyes:2, legs:2}, "lullaby", "A song meant to be fallen asleep to."),
+    F("Snore Toad", 19, 2, {body:[.36,.26], eyes:2, big:1, mouth:"line", legs:2, heavy:1}, "rumble", "Distant thunder, or a hungry stomach."),
+    F("Dream Eater", 15, 1, {body:[.24,.28], ghost:1, eyes:3, mouth:"teeth", tentacles:5}, "nightmare", "A dark horse that gallops through bad sleep."),
+  ], boss:B("The Sandman", 21, {body:[.28,.34], hourglass:1, eyes:2, arms:1, legs:2, hat:1}, [
+    ["eyelids", "Curtains you close every night without leaving your bed."],
+    ["slumber", "Sleep's softer, older word."],
+    ["awaken", "What a prince's kiss does to a sleeping princess."]])},
+
+  {date:"2026-11-28", title:"The Scriptorium", foes:[
+    F("Ink Wyrm", 16, 1, {body:[.2,.2], serpent:1, eyes:2, mouth:"teeth", horns:1}, "write", "Right, rite and wright all sound like it."),
+    F("Margin Gremlin", 14, 1, {body:[.22,.26], ears:1, eyes:2, mouth:"grin", arms:1, legs:2}, "doodle", "A drawing made while your mind is elsewhere."),
+    F("Vellum Beast", 19, 2, {body:[.34,.28], eyes:2, mouth:"teeth", legs:4, tail:1, heavy:1}, "scroll", "A book that rolls instead of turning."),
+    F("Rubric Bat", 15, 1, {body:[.2,.22], wings:"bat", ears:1, eyes:2, mouth:"o"}, "capital", "A big letter at the start, or the city in charge."),
+    F("Wax Crab", 16, 1, {body:[.3,.22], eyes:2, mouth:"line", arms:1, legs:4, shell:1}, "sealed", "Closed with wax, or settled for good, like someone's fate."),
+  ], boss:B("The First Scribe", 21, {body:[.28,.34], ghost:1, eyes:2, mouth:"line", arms:1, specs:1, crown:1}, [
+    ["alphabet", "Twenty-six friends who make every word there is."],
+    ["gilded", "Thinly covered in gold, like a cage or an age."],
+    ["manuscript", "A book written out by hand."]])},
+
+  {date:"2026-11-29", title:"The Hungry Stacks", foes:[
+    F("Page Weevil", 14, 1, {body:[.26,.2], antennae:1, eyes:2, mouth:"teeth", legs:6, shell:1}, "nibble", "A small, careful bite."),
+    F("Index Spider", 15, 1, {body:[.22,.2], eyes:3, mouth:"line", legs:6, specs:1}, "order", "The opposite of chaos, and what a knight belongs to."),
+    F("Bookend Golem", 20, 2, {body:[.34,.3], eyes:1, mouth:"line", arms:1, legs:2, heavy:1}, "spine", "A book has one, and so do you, if you're brave."),
+    F("Footnote Imp", 14, 1, {body:[.18,.22], horns:1, eyes:2, mouth:"grin", legs:2, tail:1}, "tiny", "Small enough to sleep in a thimble."),
+    F("Silverfish Wraith", 16, 1, {body:[.22,.3], ghost:1, eyes:2, mouth:"teeth", tentacles:4}, "hungry", "Like a wolf at the door, or a stomach before supper."),
+  ], boss:B("The Letter-Eater", 20, {body:[.34,.32], eyes:3, mouth:"teeth", arms:1, legs:2, horns:1, heavy:1, crown:1}, [
+    ["devour", "To eat greedily, or to read a book in one sitting."],
+    ["erase", "What a rubber does to a pencil mistake."],
+    ["nothing", "Greater than the gods and worse than the devil. The poor have it, and the rich need it."]])},
+];
+
 /* ---------- dictionary ---------- */
 let COMMON = [], ALLCOMMON = [], VALID = new Set(), SEVENS = [], wordsOk = true;
 try {
@@ -386,6 +558,7 @@ try {
   VALID = new Set(ALLCOMMON);
   for (const w of j.extra.split(" ")) VALID.add(w);
   for (const f of FOES) for (const [w] of f.names) VALID.add(w);   // every True Name counts as a word
+  for (const d of DAILIES) { for (const f of d.foes) VALID.add(f.name); for (const [w] of d.boss.phases) VALID.add(w); }
 } catch (e) { wordsOk = false; }
 
 /* ---------- saved progress (kept in this browser only) ---------- */
@@ -416,6 +589,10 @@ const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1
 const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
 const dayLabel = () => new Date().toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"});
 const Cap = w => w ? w[0].toUpperCase() + w.slice(1) : w;
+const todayDaily = () => DAILIES.find(d => d.date === dayKey());
+const dailyNum = d => DAILIES.indexOf(d) + 1;
+const runKey = d => "run-" + d.date;
+const fmtDate = key => { const [y, m, dd] = key.split("-").map(Number); return new Date(y, m - 1, dd).toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"}); };
 const UP = s => s.toUpperCase();
 const VOW = new Set("aeiou");
 const vowels = w => { let n = 0; for (const c of w) if (VOW.has(c)) n++; return n; };
@@ -548,7 +725,9 @@ function renderAll() {
   renderHearts(); renderInk(); renderSlots(); renderRule(); renderEntry(); renderKeys();
   $("#foeName").textContent = S.foe.n;
   $("#clue").textContent = `“${S.clue}”`;
-  $("#foeCount").textContent = S.mode === "story" ? "Prologue" : `${S.mode === "daily" ? "Daily · " : ""}Foe ${S.foeN + 1}`;
+  $("#foeCount").textContent = S.mode === "story" ? "Prologue"
+    : S.mode === "daily" ? `#${dailyNum(S.day)} · ${S.isBoss ? `Boss ${S.phase + 1}/3` : `Foe ${S.idx + 1}/${S.day.foes.length}`}`
+    : `Foe ${S.foeN + 1}`;
 }
 function renderTimers() {
   const f = S.foe; if (!f) return;
@@ -582,25 +761,46 @@ const HOW = `
 function menu() {
   S.live = false; S.paused = false; S.mode = ""; scene = null;
   const name = store.get("name", "");
-  const d = store.get("daily", null), doneToday = !!(d && d.date === dayKey());
+  const today = todayDaily(), rec = today && store.get(runKey(today), null);
+  const past = DAILIES.filter(d => d.date < dayKey()).length;
   const stage = store.get("story", 0), st = streakNow();
   showCard(`
     <h1>Spellbound</h1>
     <p class="lead">${name ? `Welcome back, Wordsmith ${Cap(name)}.` : "Something is eating the letters."}</p>
     <div class="menu">
-      <button class="btn sk" id="dailyBtn">Daily Run<small>${dayLabel()} · ${doneToday ? `you banished ${d.banished}` : "today's run is waiting"}</small></button>
+      ${today
+        ? `<button class="btn sk" id="dailyBtn">Daily Run #${dailyNum(today)}<small>${today.title} · ${rec ? (rec.won ? "you won" : "you fell") : "today's run is waiting"}</small></button>`
+        : `<button class="btn sk" id="dailyBtn" disabled>Daily Run<small>Today's run hasn't been written yet. Try the Archive.</small></button>`}
       <button class="btn alt sk" id="storyBtn">Story<small>${stage >= 2 ? "Prologue complete" : name ? "Continue the Prologue" : "Wake up in the Old Library"}</small></button>
+      <button class="btn alt sk" id="practiceBtn">Practice<small>Endless, with familiar monsters</small></button>
+      <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}</small></button>
       <button class="btn plain" id="howBtn">How to play</button>
     </div>
-    <p class="small center">${st ? `Daily streak: ${st} day${st > 1 ? "s" : ""}` : "Play the Daily Run to start a streak."}${best ? ` · Best run: ${best} banished` : ""}</p>
+    <p class="small center">${st ? `Daily streak: ${st} day${st > 1 ? "s" : ""}` : "Play today's Daily Run to start a streak."}${best ? ` · Best practice run: ${best}` : ""}</p>
     ${wordsOk ? "" : '<p class="small center red">The dictionary failed to load, so spells won\'t work.</p>'}
   `);
-  $("#dailyBtn").onclick = () => doneToday ? dailyResult(false) : startRun("daily");
+  if (today) $("#dailyBtn").onclick = () => rec ? dailyResult(today, false) : startDaily(today);
   $("#storyBtn").onclick = storyStart;
+  $("#practiceBtn").onclick = () => startRun("practice");
+  $("#archiveBtn").onclick = archive;
   $("#howBtn").onclick = () => {
-    showCard(`<h2>How to play</h2><p class="lead">Every monster hides a True Name. Write it and it's banished.</p>${HOW}<button class="btn sk" id="backBtn">Back</button>`);
+    showCard(`<h2>How to play</h2><p class="lead">Every monster hides a True Name. Write it and it's banished.</p>${HOW}<p class="small">A Daily Run is five monsters and a boss with three True Names. Everyone gets the same run each day, and you get one attempt.</p><button class="btn sk" id="backBtn">Back</button>`);
     $("#backBtn").onclick = menu;
   };
+}
+function archive() {
+  const past = DAILIES.filter(d => d.date < dayKey()).reverse();
+  showCard(`
+    <h2>Archive</h2>
+    <p class="small">Past Daily Runs. You get one attempt at each, and they don't affect your streak.</p>
+    <div class="arc">${past.map(d => { const r = store.get(runKey(d), null); return `<button class="btn alt sk" data-d="${d.date}">#${dailyNum(d)} · ${d.title}<small>${fmtDate(d.date)} · ${r ? (r.won ? "won" : "fell") : "not played yet"}</small></button>`; }).join("") || "<p>No past runs yet.</p>"}</div>
+    <button class="btn plain" id="menuBtn">Back to menu</button>
+  `);
+  document.querySelectorAll(".arc .btn").forEach(b => b.onclick = () => {
+    const d = DAILIES.find(x => x.date === b.dataset.d);
+    store.get(runKey(d), null) ? dailyResult(d, false) : startDaily(d);
+  });
+  $("#menuBtn").onclick = menu;
 }
 function streakNow() { const s = store.get("streak", null); return s && (s.last === dayKey() || s.last === yesterdayKey()) ? s.count : 0; }
 
@@ -621,39 +821,62 @@ function pause() {
   $("#resumeBtn").onclick = () => { S.paused = false; hideCard(); };
   $("#quitBtn").onclick = () => {
     S.paused = false; S.live = false; endSpell();
-    if (S.mode === "daily") { finishDaily(); dailyResult(true); } else menu();
+    if (S.mode === "daily") { finishDaily(false); dailyResult(S.day, true); } else menu();
   };
 }
 
 /* ---------- the run ---------- */
+function freshRun() {
+  Object.assign(S, {hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0, idx:0, isBoss:false, phase:0});
+}
 function startRun(mode) {
-  S.mode = mode;
-  if (mode === "daily") { const seed = hashStr("spellbound-" + dayKey()); foeRand = seeded(seed); rand = seeded(seed ^ 0x5bd1e995); }
-  else { foeRand = rand = Math.random; }
-  Object.assign(S, {hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0});
+  S.mode = mode; foeRand = rand = Math.random;
+  freshRun();
   nextFoe();
 }
-function nextFoe(forced) {
-  if (forced) S.foe = forced;
-  else { if (!S.bag.length) S.bag = shuffle(FOES.slice(), foeRand); S.foe = S.bag.pop(); }
-  [S.name, S.clue] = pick(S.foe.names, foeRand);
+function setupWord(name, clue) {
+  S.name = name; S.clue = clue;
   S.found = new Set(); S.known = new Set(); S.out = new Set();
   S.atk = 0; S.cd = 0; S.input = ""; S.fightTime = 0; S.fightSpells = 0; S.scrib = 0; S.lunge = 0;
   S.casting = false; S.rule = null;
   renderAll(); renderTimers();
+}
+function go() { hideCard(); S.paused = false; S.live = true; drawFoe(); }
+function nextFoe(forced) {
+  if (forced) S.foe = forced;
+  else { if (!S.bag.length) S.bag = shuffle(FOES.slice(), foeRand); S.foe = S.bag.pop(); }
+  const [w, c] = pick(S.foe.names, foeRand);
+  setupWord(w, c);
   say(`A ${S.foe.n} appears! Its name has ${S.name.length} letters.`);
-  hideCard();
-  S.paused = false; S.live = true;
-  drawFoe();
+  go();
 }
 function banish(how) {
   S.live = false; endSpell();
   S.found = new Set(S.name);
   renderSlots(false, [...S.name]);
-  S.banished++;
-  S.log.push(S.fightSpells ? "🟨" : "🟩");
-  if (S.mode !== "story" && S.banished > best) { best = S.banished; store.set("best", best); }
+  const mark = S.fightSpells ? "🟨" : "🟩";
   const line = how === "jackpot" ? "Your spell word was its True Name." : how === "complete" ? "Your spells wrote out its whole name." : "You spoke its True Name.";
+  if (S.mode === "daily" && S.isBoss) {
+    S.log.push(mark);
+    if (S.phase < 2) {
+      say(`${UP(S.name)}! The ${S.foe.n} reels, but it has another name…`, "good");
+      S.lunge = 0.4;
+      setTimeout(() => {
+        if (S.mode !== "daily") return;
+        S.phase++; bossPhase();
+        say(`Name ${S.phase + 1} of 3 has ${S.name.length} letters. It's attacking faster.`, "bad");
+        S.live = true;
+      }, reduce ? 400 : 1700);
+      return;
+    }
+    S.banished++;
+    say(`${UP(S.name)}! The ${S.foe.n} is banished!`, "good");
+    S.scrib = 0.0001;
+    setTimeout(() => { finishDaily(true); dailyResult(S.day, true); }, reduce ? 300 : 1500);
+    return;
+  }
+  S.banished++; S.log.push(mark);
+  if (S.mode === "practice" && S.banished > best) { best = S.banished; store.set("best", best); }
   say(line, "good");
   S.scrib = 0.0001;
   if (S.mode === "story") { setTimeout(storyWon, reduce ? 300 : 1300); return; }
@@ -661,6 +884,7 @@ function banish(how) {
   S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
   S.ink = Math.min(MAX_INK, S.ink + 1);
   const time = Math.round(S.fightTime);
+  const bossNext = S.mode === "daily" && S.idx + 1 >= S.day.foes.length;
   setTimeout(() => {
     renderHearts(); renderInk();
     showCard(`
@@ -670,9 +894,10 @@ function banish(how) {
       <div class="stats"><span>${time}s</span><span>${S.fightSpells} spell${S.fightSpells === 1 ? "" : "s"}</span><span>${S.banished} banished</span></div>
       ${S.fightSpells === 0 ? '<p class="small">Unaided! Not a drop of ink spent.</p>' : ""}
       <p class="small">${healed ? "+1 heart" : "Hearts full"} · ${inked ? "+1 ink" : "Ink full"}</p>
-      <button class="btn sk" id="nextBtn">Next foe</button>
+      ${bossNext ? `<p><b class="red">${S.day.boss.n}</b> is next. It has three True Names, and gets faster with each one you write.</p>` : ""}
+      <button class="btn sk" id="nextBtn">${bossNext ? "Face the boss" : "Next foe"}</button>
     `);
-    $("#nextBtn").onclick = () => { S.foeN++; nextFoe(); };
+    $("#nextBtn").onclick = () => { S.foeN++; if (S.mode === "daily") { S.idx++; nextDailyFoe(); } else nextFoe(); };
   }, reduce ? 300 : 1100);
 }
 function lose() {
@@ -680,7 +905,7 @@ function lose() {
   renderSlots(true);
   setTimeout(() => {
     if (S.mode === "story") return storyLost();
-    if (S.mode === "daily") { finishDaily(); return dailyResult(true); }
+    if (S.mode === "daily") { finishDaily(false); return dailyResult(S.day, true); }
     showCard(`
       <h2>Overwhelmed</h2>
       <p>The ${S.foe.n}'s True Name was</p>
@@ -694,41 +919,74 @@ function lose() {
   }, 1200);
 }
 
-/* ---------- daily run ---------- */
-function finishDaily() {
-  const today = dayKey(), prev = store.get("daily", null);
-  if (prev && prev.date === today) return;               // only the first run of the day counts
-  S.log.push("🟥");
-  store.set("daily", {date:today, banished:S.banished, spells:S.spellsTotal, time:Math.round(S.runTime), row:S.log.join(""), foe:S.foe.n, name:S.name});
-  const s = store.get("streak", null);
-  const count = !s ? 1 : s.last === today ? s.count : s.last === yesterdayKey() ? s.count + 1 : 1;
-  store.set("streak", {last:today, count});
+/* ---------- daily runs ---------- */
+function startDaily(day) {
+  S.mode = "daily"; S.day = day;
+  rand = seeded(hashStr("spellbound-" + day.date)); foeRand = Math.random;
+  freshRun();
+  nextDailyFoe();
 }
-function dailyResult(fresh) {
-  const d = store.get("daily", null); if (!d) return menu();
-  const name = store.get("name", "");
-  const mins = Math.floor(d.time / 60), secs = d.time % 60;
-  const text = `Spellbound · Daily ${d.date}\n${d.row}\n${d.banished} banished · ${d.spells} spell${d.spells === 1 ? "" : "s"}`;
+function nextDailyFoe() {
+  const day = S.day;
+  if (S.idx < day.foes.length) {
+    const f = day.foes[S.idx];
+    S.isBoss = false; S.foe = {n:f.n, every:f.every, dmg:f.dmg, look:f.look};
+    setupWord(f.name, f.clue);
+    say(`A ${f.n} appears! Its name has ${S.name.length} letters.`);
+  } else {
+    S.isBoss = true; S.phase = 0; bossPhase();
+    say(`${day.boss.n} rises! It has three True Names. The first has ${S.name.length} letters.`);
+  }
+  go();
+}
+function bossPhase() {
+  const b = S.day.boss;
+  S.foe = {n:b.n, every:b.every - 3 * S.phase, dmg:b.dmg, look:b.look};
+  const [w, c] = b.phases[S.phase];
+  setupWord(w, c);
+}
+function finishDaily(won) {
+  const day = S.day, key = runKey(day);
+  if (store.get(key, null)) return;                       // one attempt per run
+  const total = day.foes.length + 3, row = S.log.slice();
+  if (!won) row.push("🟥");
+  while (row.length < total) row.push("⬜");
+  store.set(key, {won, row:row.slice(0, day.foes.length).join("") + " 👑 " + row.slice(day.foes.length).join(""),
+    spells:S.spellsTotal, time:Math.round(S.runTime), hearts:S.hearts, foe:S.foe.n, name:S.name, boss:S.isBoss, phase:S.phase});
+  if (day.date === dayKey()) {
+    const s = store.get("streak", null), today = day.date;
+    const count = !s ? 1 : s.last === today ? s.count : s.last === yesterdayKey() ? s.count + 1 : 1;
+    store.set("streak", {last:today, count});
+  }
+}
+function dailyResult(day, fresh) {
+  const r = store.get(runKey(day), null); if (!r) return menu();
+  const name = store.get("name", ""), isToday = day.date === dayKey(), num = dailyNum(day);
+  const mins = Math.floor(r.time / 60), secs = r.time % 60;
+  const outcome = r.won ? `Victory with ${r.hearts} heart${r.hearts === 1 ? "" : "s"} left`
+    : r.boss ? `Fell to ${day.boss.n} on name ${r.phase + 1} of 3` : `Fell to the ${r.foe}`;
+  const text = `Spellbound #${num} · ${day.title}\n${r.row}\n${outcome} · ${r.spells} spell${r.spells === 1 ? "" : "s"}`;
   showCard(`
-    <h2>Daily Run</h2>
-    <p class="small">${dayLabel()}${name ? ` · Wordsmith ${Cap(name)}` : ""}</p>
-    <div class="big-name">${d.banished} banished</div>
-    <div class="emoji-row" aria-label="One mark per foe">${d.row}</div>
-    <p class="small">🟩 no spells · 🟨 used spells · 🟥 the one that got you</p>
-    <div class="stats"><span>${d.spells} spell${d.spells === 1 ? "" : "s"}</span><span>${mins}m ${secs}s</span><span>Streak: ${streakNow()}</span></div>
-    ${fresh ? `<p>The ${d.foe}'s True Name was <b class="red">${UP(d.name)}</b>.</p>` : ""}
+    <h2>${r.won ? "Victory!" : "Defeated"}</h2>
+    <p class="small">Daily Run #${num} · ${day.title} · ${fmtDate(day.date)}${name ? ` · Wordsmith ${Cap(name)}` : ""}</p>
+    <div class="emoji-row" aria-label="One mark per foe, then the boss's three names">${r.row}</div>
+    <p class="small">🟩 no spells · 🟨 used spells · 🟥 where you fell · 👑 the boss</p>
+    <p>${outcome}.</p>
+    <div class="stats"><span>${r.spells} spell${r.spells === 1 ? "" : "s"}</span><span>${mins}m ${secs}s</span>${isToday ? `<span>Streak: ${streakNow()}</span>` : ""}</div>
+    ${fresh && !r.won ? `<p>Its True Name was <b class="red">${UP(r.name)}</b>.</p>` : ""}
+    ${r.won ? `<p class="small">${day.boss.n}'s names: <b class="red">${day.boss.phases.map(p => UP(p[0])).join(" · ")}</b></p>` : ""}
     <button class="btn sk" id="shareBtn">Copy result to share</button>
     <textarea id="shareText" class="share" readonly hidden aria-label="Result to share"></textarea>
-    <button class="btn alt sk" id="practiceBtn">Practice run</button>
+    <button class="btn alt sk" id="archiveBtn">Archive</button>
     <button class="btn plain" id="menuBtn">Back to menu</button>
-    <p class="small center">A new Daily Run arrives at midnight. Practice runs don't count.</p>
+    ${isToday ? '<p class="small center">A new Daily Run arrives at midnight.</p>' : ""}
   `);
   $("#shareBtn").onclick = () => {
     const b = $("#shareBtn"), ta = $("#shareText");
     const fallback = () => { ta.hidden = false; ta.value = text; ta.focus(); ta.select(); b.textContent = "Copy the text below"; };
     try { navigator.clipboard.writeText(text).then(() => { b.textContent = "Copied!"; }, fallback); } catch (e) { fallback(); }
   };
-  $("#practiceBtn").onclick = () => startRun("practice");
+  $("#archiveBtn").onclick = archive;
   $("#menuBtn").onclick = menu;
 }
 
@@ -810,7 +1068,7 @@ function storyStart() {
 }
 function storyFight() {
   S.mode = "story"; foeRand = rand = Math.random;
-  Object.assign(S, {hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0});
+  freshRun();
   nextFoe({...FOES.find(f => f.n === "Ink Imp"), every:24});
 }
 function storyWon() {
@@ -1093,6 +1351,7 @@ function paint(ctx, W, Hh, dpr, L, lunge, scrib) {
   }
   if (L.ears) for (const s of [-1, 1]) shape([[s*rx*.25,-ry*.8],[s*rx*.62,-ry*1.55],[s*rx*.82,-ry*.55]], true, PAPER);
   if (L.antennae) for (const s of [-1, 1]) { shape(curve(s*rx*.2,-ry*.85, s*rx*.3,-ry*1.6, s*rx*.75,-ry*1.85), false); shape(ell(s*rx*.75,-ry*1.85, 3.5, 3.5), true); }
+  if (L.tentacles) { const n = L.tentacles, t = reduce ? 0 : performance.now() / 400; for (let i = 0; i < n; i++) { const x0 = -rx * 0.7 + i * (rx * 1.4) / (n - 1), p = []; for (let j = 0; j <= 8; j++) p.push([x0 + Math.sin(j * 0.9 + i + t) * 4, ry * 0.6 + j * ry * 0.1]); shape(p, false); } }
   if (L.legs) { const n = L.legs; for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -rx * 0.6 + i * (rx * 1.2) / (n - 1); shape([[x, ry * 0.75], [x + J(4), ry * 1.35]], false); shape([[x - 6, ry * 1.36], [x + 7, ry * 1.38]], false); } }
   if (L.arms) for (const s of [-1, 1]) { const ax = s * rx * 1.5, ay = ry * 0.45; shape([[s * rx * 0.9, ry * 0.02], [ax, ay]], false); for (const d of [-0.5, 0, 0.5]) shape([[ax, ay], [ax + s * 6 + d * 6, ay + 7 - Math.abs(d) * 4]], false); }
 
@@ -1107,6 +1366,8 @@ function paint(ctx, W, Hh, dpr, L, lunge, scrib) {
   if (L.stripes) { g.globalAlpha = 0.85; g.lineWidth = 5; for (const y of [ry * 0.1, ry * 0.55]) { g.beginPath(); g.moveTo(-rx * 1.1, y + J(2)); g.quadraticCurveTo(0, y + ry * 0.18, rx * 1.1, y + J(2)); g.stroke(); } }
   if (L.hourglass) { g.globalAlpha = 0.9; for (let i = 0; i < 26; i++) dot(J(rx * 1.4), ry * 0.55 + Math.abs(J(ry * 0.8)), 1.3); }
   g.restore(); g.lineWidth = 1.7;
+  if (L.shell) { const p = [], cx = rx * 0.35, cy = ry * 0.2; for (let t = 0; t <= Math.PI * 4; t += 0.3) { const r = rx * 0.45 * (t / (Math.PI * 4)); p.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r * ry / rx]); } shape(p, false); }
+  if (L.cap) { const p = []; for (let i = 0; i <= 14; i++) { const a = Math.PI + i / 14 * Math.PI; p.push([Math.cos(a) * rx * 1.3, -ry * 0.5 + Math.sin(a) * ry * 0.85]); } shape(p, true, PAPER); for (const [x, y] of [[-rx * 0.6, -ry * 0.85], [rx * 0.1, -ry * 1.15], [rx * 0.7, -ry * 0.8]]) dot(x, y, rx * 0.1, RED); }
   if (L.hourglass) { shape([[-rx * 1.2, -ry * 1.08], [rx * 1.2, -ry * 1.08]], false); shape([[-rx * 1.2, ry * 1.08], [rx * 1.2, ry * 1.08]], false); }
   if (L.spikes && !L.serpent) for (let i = 0; i < 9; i++) { const a = -0.3 + i / 9 * Math.PI * 1.6 + 0.2, x = Math.cos(a) * rx, y = Math.sin(a) * ry * 0.95; if (y < -ry * 0.5) continue; shape([[x, y], [x * 1.28, y * 1.28], [x * 1.04 + 4, y * 1.04]], false); }
 
@@ -1165,7 +1426,7 @@ function boot() {
   menu();
   requestAnimationFrame(t => { last = t; sizeCanvas(); drawFoe(); requestAnimationFrame(loop); });
 }
-if (location.hash === "#test") window.__sb = {S, valid:w => VALID.has(w), common:() => COMMON, all:() => ALLCOMMON, nm:() => nm, makeRule};
+if (location.hash === "#test") window.__sb = {S, D:DAILIES, paint, valid:w => VALID.has(w), common:() => COMMON, all:() => ALLCOMMON, nm:() => nm, makeRule};
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();
 </script>
