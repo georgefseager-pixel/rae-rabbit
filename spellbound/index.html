@@ -181,9 +181,11 @@ b.red{font-weight:400;letter-spacing:.08em}
 .arc .btn{font-size:.85rem}
 .scene .portrait{height:140px;position:relative}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%}
-.speaker{font-family:var(--f-title);font-size:.8rem;color:var(--red);margin-bottom:4px}
-.speech{font-family:var(--f-script);font-weight:700;font-size:1.55rem;line-height:1.12;min-height:3.4em}
-.narration{font-size:1.2rem;line-height:1.35;min-height:4em;color:var(--pencil);padding-top:10px}
+.speaker{font-family:var(--f-title);font-size:.8rem;color:var(--red);margin-bottom:6px}
+.speech{font-size:1.3rem;line-height:1.4;min-height:5.6em;margin-bottom:6px}
+.speech b,.narration b{font-weight:400;color:var(--red)}
+.speech i{font-style:normal;background:var(--note);color:var(--note-ink);padding:0 4px}
+.narration{font-size:1.3rem;line-height:1.4;min-height:5.6em;color:var(--pencil);padding-top:10px;font-style:italic}
 .name-in{display:block;width:100%;margin:12px 0 4px;padding:4px 0;border:0;border-bottom:2px dashed var(--pencil);border-radius:0;background:transparent;color:var(--red);font:inherit;font-size:2rem;text-align:center;letter-spacing:.06em;user-select:text;-webkit-user-select:text;outline:none}
 .name-in:focus{border-bottom-color:var(--ink)}
 .name-in::placeholder{color:var(--pencil);opacity:.6;font-size:1.3rem}
@@ -725,12 +727,13 @@ function renderAll() {
   renderHearts(); renderInk(); renderSlots(); renderRule(); renderEntry(); renderKeys();
   $("#foeName").textContent = S.foe.n;
   $("#clue").textContent = `“${S.clue}”`;
-  $("#foeCount").textContent = S.mode === "story" ? "Prologue"
+  $("#foeCount").textContent = S.mode === "tutorial" ? `Lesson ${S.tut} of 3`
     : S.mode === "daily" ? `#${dailyNum(S.day)} · ${S.isBoss ? `Boss ${S.phase + 1}/3` : `Foe ${S.idx + 1}/${S.day.foes.length}`}`
     : `Foe ${S.foeN + 1}`;
 }
 function renderTimers() {
   const f = S.foe; if (!f) return;
+  $("#atk").style.visibility = S.calm ? "hidden" : "";
   const left = Math.max(0, f.every - S.atk);
   $("#atkFill").style.width = `calc(${(S.atk / f.every) * 100}% - 6px)`;
   $("#atkSec").textContent = Math.ceil(left) + "s";
@@ -763,15 +766,15 @@ function menu() {
   const name = store.get("name", "");
   const today = todayDaily(), rec = today && store.get(runKey(today), null);
   const past = DAILIES.filter(d => d.date < dayKey()).length;
-  const stage = store.get("story", 0), st = streakNow();
+  const stage = tutStage(), st = streakNow();
   showCard(`
     <h1>Spellbound</h1>
-    <p class="lead">${name ? `Welcome back, Wordsmith ${Cap(name)}.` : "Something is eating the letters."}</p>
+    <p class="lead">${name ? `Welcome back, Wordsmith ${Cap(name)}.` : "Something is eating the letters. New here? Start with the Tutorial."}</p>
     <div class="menu">
       ${today
         ? `<button class="btn sk" id="dailyBtn">Daily Run #${dailyNum(today)}<small>${today.title} · ${rec ? (rec.won ? "you won" : "you fell") : "today's run is waiting"}</small></button>`
         : `<button class="btn sk" id="dailyBtn" disabled>Daily Run<small>Today's run hasn't been written yet. Try the Archive.</small></button>`}
-      <button class="btn alt sk" id="storyBtn">Story<small>${stage >= 2 ? "Prologue complete" : name ? "Continue the Prologue" : "Wake up in the Old Library"}</small></button>
+      <button class="btn alt sk" id="storyBtn">Tutorial<small>${stage >= 4 ? "Complete" : name ? `Continue with Mothwick (lesson ${stage} of 3)` : "Learn the ropes with Mothwick"}</small></button>
       <button class="btn alt sk" id="practiceBtn">Practice<small>Endless, with familiar monsters</small></button>
       <button class="btn alt sk" id="archiveBtn">Archive<small>${past} past Daily Run${past === 1 ? "" : "s"}</small></button>
       <button class="btn plain" id="howBtn">How to play</button>
@@ -780,7 +783,7 @@ function menu() {
     ${wordsOk ? "" : '<p class="small center red">The dictionary failed to load, so spells won\'t work.</p>'}
   `);
   if (today) $("#dailyBtn").onclick = () => rec ? dailyResult(today, false) : startDaily(today);
-  $("#storyBtn").onclick = storyStart;
+  $("#storyBtn").onclick = tutorialStart;
   $("#practiceBtn").onclick = () => startRun("practice");
   $("#archiveBtn").onclick = archive;
   $("#howBtn").onclick = () => {
@@ -808,7 +811,7 @@ function pause() {
   if (!S.live || S.paused) return;
   S.paused = true;
   const used = [...S.used];
-  const quit = S.mode === "daily" ? "End today's run" : S.mode === "story" ? "Leave for now" : "Leave this run";
+  const quit = S.mode === "daily" ? "End today's run" : S.mode === "tutorial" ? "Leave for now" : "Leave this run";
   showCard(`
     <h2>Paused</h2>
     <p class="small">The page is covered while you're paused, so no peeking at the clue.</p>
@@ -827,7 +830,7 @@ function pause() {
 
 /* ---------- the run ---------- */
 function freshRun() {
-  Object.assign(S, {hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0, idx:0, isBoss:false, phase:0});
+  Object.assign(S, {calm:false, hearts:MAX_HEARTS, ink:START_INK, regen:0, foeN:0, used:new Set(), lastSpell:null, banished:0, bag:[], log:[], spellsTotal:0, runTime:0, idx:0, isBoss:false, phase:0});
 }
 function startRun(mode) {
   S.mode = mode; foeRand = rand = Math.random;
@@ -879,7 +882,7 @@ function banish(how) {
   if (S.mode === "practice" && S.banished > best) { best = S.banished; store.set("best", best); }
   say(line, "good");
   S.scrib = 0.0001;
-  if (S.mode === "story") { setTimeout(storyWon, reduce ? 300 : 1300); return; }
+  if (S.mode === "tutorial") { setTimeout(lessonWon, reduce ? 300 : 1300); return; }
   const healed = S.hearts < MAX_HEARTS, inked = S.ink < MAX_INK;
   S.hearts = Math.min(MAX_HEARTS, S.hearts + 1);
   S.ink = Math.min(MAX_INK, S.ink + 1);
@@ -904,7 +907,7 @@ function lose() {
   S.live = false; endSpell();
   renderSlots(true);
   setTimeout(() => {
-    if (S.mode === "story") return storyLost();
+    if (S.mode === "tutorial") return lessonLost();
     if (S.mode === "daily") { finishDaily(false); return dailyResult(S.day, true); }
     showCard(`
       <h2>Overwhelmed</h2>
@@ -990,42 +993,70 @@ function dailyResult(day, fresh) {
   $("#menuBtn").onclick = menu;
 }
 
-/* ---------- story ---------- */
+/* ---------- tutorial: Mothwick teaches the game in three short lessons ---------- */
 const MOTH = {body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"grin", friendly:1, specs:1};
-const STORY = {
+const M = t => ({who:"moth", t}), N = t => ({t});
+const T = {
   intro: [
-    {t:"Dust. Silence. The smell of old paper."},
-    {t:"You wake on a cold stone floor between two toppled bookshelves."},
-    {who:"moth", t:"Ah! You're awake. Mind where you put your feet. The floor is mostly loose sentences now."},
-    {who:"moth", t:"Welcome back to the Old Library. I'm Mothwick, Keeper of the Lower Stacks."},
-    {who:"moth", t:"And you are a Wordsmith of the Order. We keep track of words. Every last one of them."},
-    {who:"moth", t:"Or we did. Something has been eating the letters. A nibble here, a whole chapter there."},
-    {who:"moth", t:"Now the books are jumbled and the shelves have gone quiet. It's been at you too, hasn't it?"},
-    {t:"You reach for your name. There's only a soft, chewed gap where it used to be."},
-    {who:"moth", t:"Don't fret. A Wordsmith can always write a new name. But it must follow the rules the register gives you."},
-    {who:"moth", t:"If the rules don't suit you, you may ask the register for new ones. Three times, no more. Then you must choose.", go:"Open the register"},
+    N("Dust. Silence. The smell of old paper."),
+    N("You wake up on a cold stone floor, between two fallen bookshelves."),
+    M("Oh, good! You're awake."),
+    M("I'm Mothwick. I look after this place: the Old Library."),
+    M("And you are a <b>Wordsmith</b>. Wordsmiths look after words."),
+    M("But something has been <b>eating the letters</b>. The books are jumbled. Whole pages are blank."),
+    M("It ate your name too, didn't it? Don't worry. You can write yourself a new one."),
+    {...M("Your name must follow a few <b>rules</b>. If you don't like them, you can ask for new rules <b>three times</b>."), go:"Choose my name"},
   ],
   named: [
-    {who:"moth", t:"{name}. Yes. That has a good weight to it."},
-    {who:"moth", t:"I'll write it in the register at once, before anything else can eat it."},
-    {who:"moth", t:"Now listen closely, Wordsmith {name}. Whatever eats letters leaves monsters behind: creatures that have lost their names and wear the wrong ones."},
-    {who:"moth", t:"Each still has a True Name buried inside it. Write that name, and the creature is banished."},
-    {who:"moth", t:"Solve if you know the name. If you don't, cast a Spell: any word that fits the rule will uncover a letter."},
-    {who:"moth", t:"Hush. Something is stirring in the next aisle. Let's see whether your quill remembers how.", go:"Face it"},
+    M("{name}. What a fine name!"),
+    M("Now let me teach you how a Wordsmith fights."),
+    M("The letter-eater leaves <b>monsters</b> behind. Each one has a secret <b>True Name</b>."),
+    M("Write a monster's True Name and it's <b>banished</b>. Gone for good."),
+    M("You get a <b>clue</b> to the name. The empty lines under the clue show <b>how many letters</b> it has."),
+    M("We'll start with a straw dummy. It won't fight back."),
+    {...M("Read the clue. Type your guess on the keyboard. Then press <b>Solve</b>."), go:"Start lesson 1"},
   ],
-  back: [
-    {who:"moth", t:"Ah, {name}, there you are. That creature is still prowling the next aisle."},
-    {who:"moth", t:"Solve if you know its name. Spell if you need a letter. Off you go.", go:"Face it"},
+  after1: [
+    M("Well done!"),
+    M("One warning. If you Solve with the <b>wrong</b> word, your quill <b>jams for 7 seconds</b>."),
+    M("Even after a right answer, your quill needs <b>3 seconds</b> to dry. The shading on the buttons shows it drying."),
+    M("So don't guess wildly. And if you're stuck? That's what <b>Spells</b> are for."),
+    M("Press <b>Spell</b> and a <b>rule</b> appears on a yellow note. For example: <i>Starts with B, and at least 5 letters</i>."),
+    M("Write <b>any real word</b> that fits the rule, then press <b>Cast</b>. BREAD or BLANKET would both work."),
+    M("Each spell costs <b>1 ink</b>. Your ink is the row of drops at the top. It refills slowly by itself."),
+    M("Your spell word is checked against the True Name. On the keyboard, letters <b>in</b> the name get <b>circled</b>. Letters <b>not</b> in it get <b>crossed out</b>."),
+    M("Then <b>one</b> of the shared letters is written into the name for you."),
+    M("Careful: once you press Spell, you <b>must</b> cast. A word that breaks the rule, isn't real, or was used before is <b>wasted</b>."),
+    M("Can't think of a word? Press <b>Fizzle</b> to give up the spell. It's wasted too, but it costs no ink."),
+    {...M("Try it on this ink-blot dummy. Cast at least one <b>Spell</b> before you Solve."), go:"Start lesson 2"},
+  ],
+  after2: [
+    M("Splendid! Now you know both moves: <b>Solve</b> and <b>Spell</b>."),
+    M("Real monsters fight back. The bar under a monster is its <b>attack timer</b>. When it fills up, it strikes."),
+    M("Each hit costs you a <b>heart</b>. Lose all five and you lose the fight."),
+    M("So you have a choice. <b>Think</b> for free while the timer runs, or spend <b>ink</b> to get letters faster."),
+    {...M("Something real is stirring in the next aisle. Let's see what you've learned."), go:"Start lesson 3"},
   ],
   won: [
-    {who:"moth", t:"Ha! Banished, and barely a blot on you."},
-    {who:"moth", t:"But that was only a nibble. Whatever is eating the library is far bigger, and far hungrier."},
-    {who:"moth", t:"Rest now, {name}. When you're ready, we go deeper into the stacks."},
+    M("Ha! Banished, and barely a blot on you!"),
+    M("In a real run, each monster you beat <b>heals 1 heart</b> and gives <b>1 ink</b>. Then the next one arrives."),
+    M("Every day there's a new <b>Daily Run</b>: five monsters, then a <b>boss</b>."),
+    M("A boss has <b>three True Names</b>, one after another. It gets faster with each one you write."),
+    M("Everyone gets the same Daily Run, and you only get <b>one try</b>. Win it, and you can share how you did."),
+    M("Missed a day? Old runs wait in the <b>Archive</b>. And <b>Practice</b> lets you fight for as long as you like."),
+    {...M("That's everything, {name}. The library is counting on you."), go:"Finish"},
   ],
   lost: [
-    {who:"moth", t:"Up you get, {name}. Ink washes off, and so does pride."},
-    {who:"moth", t:"It's still out there. Try again.", go:"Face it again"},
+    M("Up you get, {name}. Ink washes off."),
+    {...M("A tip: if you're stuck, cast a Spell before the timer fills up."), go:"Try again"},
   ],
+};
+const LESSONS = {
+  1: {foe:{n:"Straw Dummy", every:999, dmg:0, look:{body:[.24,.3], eyes:2, mouth:"line", arms:1, hat:1}, names:[["book", "What this whole library is full of."]]},
+      calm:true, hint:"Lesson 1: type your guess, then press Solve."},
+  2: {foe:{n:"Ink-Blot Dummy", every:999, dmg:0, look:{body:[.3,.28], ghost:1, eyes:2, mouth:"o", drip:1}, names:[["candle", "It weeps as it burns, and gets a little shorter every night."]]},
+      calm:true, needSpell:true, hint:"Lesson 2: press Spell, write a word that fits the rule, then Cast."},
+  3: {foe:null, calm:false, hint:"Lesson 3: this one fights back. Watch its timer!"},
 };
 let scene = null, lastScene = 0;
 function playScene(lines, done) { scene = {lines, i:0, done}; showScene(); }
@@ -1038,47 +1069,54 @@ function showScene() {
       ${moth ? '<div class="portrait"><canvas id="sceneCv" aria-hidden="true"></canvas></div><div class="speaker">Mothwick</div>' : ""}
       <p class="${moth ? "speech" : "narration"}">${text}</p>
       <button class="btn sk" id="lineBtn">${lastLine ? (ln.go || "Continue") : "Continue"}</button>
-      ${!lastLine && scene.lines.length > 2 ? '<button class="btn plain" id="skipBtn">Skip</button>' : ""}
+      <p class="small center">${scene.i + 1} / ${scene.lines.length}</p>
     </div>`);
   $("#lineBtn").onclick = () => { if (!lastLine) { scene.i++; showScene(); } else endScene(); };
-  if (!lastLine && scene.lines.length > 2) $("#skipBtn").onclick = endScene;
   const sc = document.getElementById("sceneCv");
   if (sc) { const r = sc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); sc.width = Math.round(r.width * d); sc.height = Math.round(r.height * d); sc._w = r.width; sc._h = r.height; sc._d = d; paint(sc.getContext("2d"), r.width, r.height, d, MOTH, 0, 0); }
 }
 function endScene() { const d = scene.done; scene = null; d(); }
 
-function storyStart() {
-  const name = store.get("name", ""), stage = store.get("story", 0);
-  if (!name) return playScene(STORY.intro, startNaming);
-  if (stage < 2) return playScene(STORY.back, storyFight);
+const tutStage = () => store.get("tut", store.get("name", "") ? 1 : 0);   // 1-3: next lesson, 4: finished
+const BRIEFING = {1: T.named.slice(1), 2: T.after1, 3: T.after2};
+function tutorialStart() {
+  const name = store.get("name", ""), t = tutStage();
+  if (!name) return playScene(T.intro, startNaming);
+  if (t < 4) return playScene([M(`Welcome back, {name}. Let's carry on with lesson ${t}.`), ...BRIEFING[t]], () => lesson(t));
   showCard(`
-    <h2>The Prologue</h2>
-    <p>You've finished the Prologue, Wordsmith ${Cap(name)}. More chapters are being written.</p>
-    <button class="btn sk" id="replayBtn">Replay the Prologue fight</button>
+    <h2>Tutorial complete</h2>
+    <p>You've learned everything Mothwick can teach, Wordsmith ${Cap(name)}.</p>
+    <button class="btn sk" id="replayBtn">Take the lessons again</button>
     <button class="btn plain" id="menuBtn">Back to menu</button>
     <button class="btn plain red" id="eraseBtn">Erase my name and start again</button>
   `);
-  $("#replayBtn").onclick = () => playScene(STORY.back, storyFight);
+  $("#replayBtn").onclick = () => playScene(T.named.slice(1), () => lesson(1));
   $("#menuBtn").onclick = menu;
   $("#eraseBtn").onclick = () => {
-    showCard(`<h2>Erase ${Cap(name)}?</h2><p>Your name leaves the register and the story starts from the beginning. Your daily streak is kept.</p><button class="btn sk" id="keepBtn">Keep my name</button><button class="btn plain red" id="goBtn">Erase it</button>`);
-    $("#keepBtn").onclick = storyStart;
-    $("#goBtn").onclick = () => { store.del("name"); store.set("story", 0); menu(); };
+    showCard(`<h2>Erase ${Cap(name)}?</h2><p>Your name leaves the register and the tutorial starts from the beginning. Your daily results and streak are kept.</p><button class="btn sk" id="keepBtn">Keep my name</button><button class="btn plain red" id="goBtn">Erase it</button>`);
+    $("#keepBtn").onclick = tutorialStart;
+    $("#goBtn").onclick = () => { store.del("name"); store.set("tut", 0); menu(); };
   };
 }
-function storyFight() {
-  S.mode = "story"; foeRand = rand = Math.random;
+function lesson(n) {
+  const L = LESSONS[n];
+  S.mode = "tutorial"; S.tut = n; foeRand = rand = Math.random;
   freshRun();
-  nextFoe({...FOES.find(f => f.n === "Ink Imp"), every:24});
+  S.calm = L.calm;
+  nextFoe(L.foe || {...FOES.find(f => f.n === "Ink Imp"), every:24});
+  say(L.hint, "good");
 }
-function storyWon() {
-  store.set("story", 2);
-  playScene(STORY.won, () => {
-    showCard(`<h2>End of the Prologue</h2><p>The Lower Stacks are a little quieter. More chapters are being written.</p><button class="btn sk" id="menuBtn">Back to menu</button>`);
+function lessonWon() {
+  const n = S.tut;
+  store.set("tut", Math.max(tutStage(), n + 1));
+  if (n === 1) return playScene(T.after1, () => lesson(2));
+  if (n === 2) return playScene(T.after2, () => lesson(3));
+  playScene(T.won, () => {
+    showCard(`<h2>Tutorial complete</h2><p>You're ready, Wordsmith ${Cap(store.get("name", ""))}. Today's Daily Run is waiting on the menu.</p><button class="btn sk" id="menuBtn">Back to menu</button>`);
     $("#menuBtn").onclick = menu;
   });
 }
-function storyLost() { playScene(STORY.lost, storyFight); }
+function lessonLost() { playScene(T.lost, () => lesson(3)); }
 
 /* ---------- choosing your name ---------- */
 const NAME_MAKERS = {
@@ -1136,11 +1174,11 @@ function showNaming() {
     if (bad) { m.textContent = `${Cap(w)} doesn't follow the rule: ${bad.t.replace(/<[^>]+>/g, "")}.`; return; }
     showCard(`
       <h2>${Cap(w)}?</h2>
-      <p>Once it's in the register, it's yours for good. It's what the story and the menus will call you.</p>
+      <p>Once it's in the register, it's yours for good. It's what Mothwick and the menus will call you.</p>
       <button class="btn sk" id="yesBtn">Yes, that's my name</button>
       <button class="btn plain" id="noBtn">Let me think again</button>
     `);
-    $("#yesBtn").onclick = () => { store.set("name", w); store.set("story", 1); playScene(STORY.named, storyFight); };
+    $("#yesBtn").onclick = () => { store.set("name", w); store.set("tut", 1); playScene(T.named, () => lesson(1)); };
     $("#noBtn").onclick = showNaming;
   };
   $("#rerollBtn").onclick = () => { if (!nm.rerolls) return; nm.rerolls--; nm.rules = makeNameRule(); showNaming(); };
@@ -1174,6 +1212,7 @@ function doSolve() {
   const w = S.input;
   if (!w) return say("Write your guess first.");
   if (w.length !== S.name.length) return say(`Its name has ${S.name.length} letters, not ${w.length}.`);
+  if (S.mode === "tutorial" && LESSONS[S.tut].needSpell && !S.fightSpells) return say("Mothwick says: cast a Spell first, just to try it!", "bad");
   if (w === S.name) { setCd(COOLDOWN); return banish("solve"); }
   setCd(WRONG_SOLVE);
   wasted(`${UP(w)} isn't its name! Your quill is stuck for ${WRONG_SOLVE} seconds.`);
@@ -1220,6 +1259,7 @@ function doSpell() {
   else if (inName.length) say("Spell cast, but its letters are already written in.", "good");
   else say(`Spell cast! None of ${UP(w)}'s letters are in the name.`, "good");
   if ([...S.name].every(c => S.found.has(c))) return banish("complete");
+  if (S.mode === "tutorial" && S.tut === 2 && S.fightSpells === 1) setTimeout(() => { if (S.live && S.tut === 2) say("Circled letters are in its name. Crossed-out ones aren't. Now Solve it, or cast again!", "good"); }, 3200);
 }
 function typeKey(k) {
   if (!S.live || S.paused) return;
@@ -1258,8 +1298,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (S.live && !S.paused) {
     S.fightTime += dt; S.runTime += dt;
-    S.atk += dt;
-    if (S.atk >= S.foe.every) { S.atk = 0; attack(); }
+    if (!S.calm) { S.atk += dt; if (S.atk >= S.foe.every) { S.atk = 0; attack(); } }
     if (S.cd > 0) S.cd = Math.max(0, S.cd - dt);
     if (S.ink < MAX_INK) { S.regen += dt; if (S.regen >= INK_EVERY) { S.regen = 0; S.ink++; renderInk(); } } else S.regen = 0;
     renderTimers();
