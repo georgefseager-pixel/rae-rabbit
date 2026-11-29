@@ -227,7 +227,7 @@ button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
   <div class="slots" id="slots" aria-label="True Name"></div>
 
   <div class="note sk" id="note">
-    <div class="note-head">Spell rule <span id="noteCost">1 ink · 7+ letters reveal 2</span></div>
+    <div class="note-head">Spell rule <span id="noteCost">1 ink · reveals 1 letter</span></div>
     <ul id="ruleList"></ul>
   </div>
 
@@ -455,7 +455,7 @@ function startCard() {
     <p class="lead">Every monster hides a True Name. Write it and it's banished.</p>
     <ul class="how">
       <li data-n="1"><span><b>Solve</b>: write your guess at the name. Wrong guesses waste the action.</span></li>
-      <li data-n="2"><span><b>Spell</b>: write any real word that fits the yellow rule. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name (2 if your word has 7+ letters).</span></li>
+      <li data-n="2"><span><b>Spell</b>: write any real word that fits the yellow rule. It costs 1 ink, circles the letters it shares with the name, crosses out the rest, and writes 1 of them into the name.</span></li>
       <li data-n="3"><span>A spell that breaks the rule, isn't a real word, or was already used this run is wasted.</span></li>
       <li data-n="4"><span>After every action your quill needs ${COOLDOWN} seconds. The monster attacks on its own timer, so think fast.</span></li>
     </ul>
@@ -601,7 +601,7 @@ function doSpell() {
   const inName = uniq.filter(c => S.name.includes(c));
   uniq.filter(c => !S.name.includes(c)).forEach(c => S.out.add(c));
   inName.forEach(c => S.known.add(c));
-  const fresh = inName.filter(c => !S.found.has(c)).slice(0, w.length >= 7 ? 2 : 1);
+  const fresh = inName.filter(c => !S.found.has(c)).slice(0, 1);
   fresh.forEach(c => S.found.add(c));
   renderSlots(false, fresh); renderKeys();
   const others = inName.filter(c => !S.found.has(c));
