@@ -258,24 +258,100 @@ const COOLDOWN = 3;        // seconds the quill needs after every action
 const WRONG_SOLVE = 7;     // seconds the quill is stuck after a wrong guess
 const MIN_SPELL = 4;       // spell words need at least this many letters
 
-/* ---------- foes: true name, clue, attack rhythm, doodle ---------- */
+/* ---------- foes: several possible True Names, each with a clue that points to only that name ---------- */
 const FOES = [
-  {n:"Lantern Moth",   name:"flame",     clue:"What it chases, and what it fears.",                   every:9,  dmg:1, look:{body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"o"}},
-  {n:"Frost Wolf",     name:"winter",    clue:"The season it was born in, and the season it brings.", every:8,  dmg:1, look:{body:[.34,.25], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}},
-  {n:"Ink Imp",        name:"shadow",    clue:"It follows you everywhere, but flees from the light.", every:9,  dmg:1, look:{body:[.22,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}},
-  {n:"Paper Dragon",   name:"origami",   clue:"The folded art that gave it its shape.",                every:11, dmg:1, look:{body:[.28,.24], wings:"bat", horns:1, eyes:2, mouth:"teeth", legs:2, tail:1}},
-  {n:"Thorn Witch",    name:"bramble",   clue:"A thorny tangle with blackberries hidden inside.",      every:10, dmg:1, look:{body:[.22,.28], hat:1, eyes:2, mouth:"grin", arms:1, legs:2, spikes:1}},
-  {n:"Candle Ghost",   name:"flicker",   clue:"The nervous dance of a dying flame.",                   every:9,  dmg:1, look:{body:[.24,.28], ghost:1, flame:1, eyes:2, mouth:"o"}},
-  {n:"Stone Troll",    name:"boulder",   clue:"What it throws, and what it sleeps like.",              every:14, dmg:2, look:{body:[.36,.29], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1}},
-  {n:"Mirror Wraith",  name:"vanity",    clue:"The sin of someone who stares too long.",              every:10, dmg:1, look:{body:[.22,.3], ghost:1, eyes:3, mouth:"line", arms:1}},
-  {n:"Storm Crow",     name:"thunder",   clue:"The sky's drumbeat after the flash.",                  every:8,  dmg:1, look:{body:[.25,.24], wings:"bird", beak:1, eyes:2, legs:2, bolt:1}},
-  {n:"Clockwork Owl",  name:"midnight",  clue:"When both hands point straight up and the owl wakes.",  every:11, dmg:1, look:{body:[.27,.3], ears:1, eyes:2, big:1, beak:1, wings:"fold", legs:2}},
-  {n:"Bog Hag",        name:"marsh",     clue:"Her home, where the ground swallows your boots.",       every:10, dmg:1, look:{body:[.3,.27], eyes:2, mouth:"grin", arms:1, drip:1, legs:2}},
-  {n:"Tide Serpent",   name:"whirlpool", clue:"The sea's spinning mouth.",                            every:13, dmg:2, look:{body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}},
-  {n:"Grave Knight",   name:"silence",   clue:"What the dead keep best.",                              every:12, dmg:2, look:{body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1}},
-  {n:"Hourglass Golem",name:"patience",  clue:"What it tests, grain by grain.",                        every:14, dmg:2, look:{body:[.26,.32], hourglass:1, eyes:2, arms:1, legs:2}},
-  {n:"Riddle Sphinx",  name:"riddle",    clue:"What it asks you before it pounces.",                   every:10, dmg:1, look:{body:[.33,.24], ears:1, eyes:2, mouth:"line", legs:4, tail:1, wings:"fold"}},
-  {n:"Hive Queen",     name:"honeycomb", clue:"Her wax-walled palace of hexagons.",                    every:12, dmg:1, look:{body:[.25,.24], wings:"bee", stripes:1, antennae:1, eyes:2, crown:1, legs:2}},
+  {n:"Lantern Moth", every:9, dmg:1, look:{body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"o"}, names:[
+    ["flame", "Like a moth to a ___: the saying it was born from."],
+    ["cocoon", "The silk room it slept in before it had wings."],
+    ["dusk", "The hour it wakes, just after sunset."],
+    ["wool", "The sheared sheep's coat its caterpillars chew holes in."]]},
+  {n:"Frost Wolf", every:8, dmg:1, look:{body:[.34,.25], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, names:[
+    ["winter", "The season it was born in, and the season it brings."],
+    ["icicle", "A frozen fang hanging from every roof it passes."],
+    ["blizzard", "The blinding, roaring snowstorm it runs inside."],
+    ["howl", "Its long cry to the moon."]]},
+  {n:"Ink Imp", every:9, dmg:1, look:{body:[.22,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}, names:[
+    ["shadow", "It follows you everywhere, but flees from the light."],
+    ["smudge", "The dark smear it leaves when it rubs against a page."],
+    ["quill", "The feathered pen it was spilled from."],
+    ["blot", "A careless drop of ink on a clean page."],
+    ["mischief", "Playful trouble-making, its favourite hobby."]]},
+  {n:"Paper Dragon", every:11, dmg:1, look:{body:[.28,.24], wings:"bat", horns:1, eyes:2, mouth:"teeth", legs:2, tail:1}, names:[
+    ["origami", "The Japanese art of folding that gave it its shape."],
+    ["crease", "The sharp line left behind by every fold."],
+    ["kite", "A paper toy that flies on a string."],
+    ["parchment", "Old writing material made from animal skin."]]},
+  {n:"Thorn Witch", every:10, dmg:1, look:{body:[.22,.28], hat:1, eyes:2, mouth:"grin", arms:1, legs:2, spikes:1}, names:[
+    ["bramble", "A thorny tangle with blackberries hidden inside."],
+    ["cauldron", "The big black pot she stirs her brews in."],
+    ["broomstick", "What she rides across the full moon."],
+    ["nettle", "A weed that stings bare legs."],
+    ["hemlock", "A deadly poisonous plant she adds to her brews."]]},
+  {n:"Candle Ghost", every:9, dmg:1, look:{body:[.24,.28], ghost:1, flame:1, eyes:2, mouth:"o"}, names:[
+    ["flicker", "The nervous dance of a dying flame."],
+    ["wick", "The string at a candle's heart."],
+    ["haunt", "What a ghost does to an old house."],
+    ["vigil", "A night spent keeping watch by candlelight."],
+    ["seance", "A gathering in the dark to call up the dead."]]},
+  {n:"Stone Troll", every:14, dmg:2, look:{body:[.36,.29], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1}, names:[
+    ["boulder", "What it throws, and what it sleeps like."],
+    ["bridge", "Where it lurks, demanding a toll."],
+    ["granite", "A hard speckled rock used for kitchen worktops."],
+    ["moss", "The soft green fuzz growing on its back."],
+    ["rubble", "Broken stone left after a wall comes down."]]},
+  {n:"Mirror Wraith", every:10, dmg:1, look:{body:[.22,.3], ghost:1, eyes:3, mouth:"line", arms:1}, names:[
+    ["vanity", "The sin of someone who stares at themselves too long."],
+    ["reflection", "What you see when you look into it."],
+    ["echo", "A sound's reflection, bouncing back from a cave wall."],
+    ["narcissus", "The youth in Greek myth who fell in love with his own reflection."]]},
+  {n:"Storm Crow", every:8, dmg:1, look:{body:[.25,.24], wings:"bird", beak:1, eyes:2, legs:2, bolt:1}, names:[
+    ["thunder", "The sky's drumbeat after the flash."],
+    ["omen", "A sign of things to come. A black bird on the roof is a bad one."],
+    ["scarecrow", "A straw man in a field, made to frighten it away."],
+    ["tempest", "A violent storm, and the title of Shakespeare's last play."],
+    ["murder", "What you call a flock of crows."]]},
+  {n:"Clockwork Owl", every:11, dmg:1, look:{body:[.27,.3], ears:1, eyes:2, big:1, beak:1, wings:"fold", legs:2}, names:[
+    ["midnight", "When both hands point straight up and the owl wakes."],
+    ["pendulum", "The swinging weight inside a grandfather clock."],
+    ["talon", "A hooked claw for snatching mice."],
+    ["wisdom", "What owls are famous for having."],
+    ["nocturnal", "Awake at night, asleep by day."]]},
+  {n:"Bog Hag", every:10, dmg:1, look:{body:[.3,.27], eyes:2, mouth:"grin", arms:1, drip:1, legs:2}, names:[
+    ["quagmire", "A soft, sinking bog. Also a hopeless mess you can't get out of."],
+    ["toadstool", "A poisonous mushroom a frog might sit on."],
+    ["wart", "The lump on the end of her nose."],
+    ["potion", "A magic drink she brews."],
+    ["leech", "A blood-sucking worm from the bog."]]},
+  {n:"Tide Serpent", every:13, dmg:2, look:{body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}, names:[
+    ["whirlpool", "The sea's spinning mouth."],
+    ["kraken", "A giant sea monster of Norse legend with grasping arms."],
+    ["shipwreck", "What's left of a boat after it's been dragged under."],
+    ["abyss", "The bottomless deep where it sleeps."],
+    ["leviathan", "A vast sea monster named in the Bible."]]},
+  {n:"Grave Knight", every:12, dmg:2, look:{body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1}, names:[
+    ["silence", "What the dead keep best."],
+    ["epitaph", "The words carved on a tombstone."],
+    ["oath", "A solemn promise a knight swears, and keeps even after death."],
+    ["crypt", "An underground vault beneath a church."],
+    ["joust", "A contest of knights charging at each other with lances."]]},
+  {n:"Hourglass Golem", every:14, dmg:2, look:{body:[.26,.32], hourglass:1, eyes:2, arms:1, legs:2}, names:[
+    ["patience", "What it tests, grain by grain."],
+    ["sand", "What trickles through its middle."],
+    ["clay", "What golems are traditionally shaped from."],
+    ["decade", "Ten whole years."],
+    ["deadline", "The moment time runs out on a task."]]},
+  {n:"Riddle Sphinx", every:10, dmg:1, look:{body:[.33,.24], ears:1, eyes:2, mouth:"line", legs:4, tail:1, wings:"fold"}, names:[
+    ["morning", "What walks on four legs in the ___, two at noon and three in the evening?"],
+    ["oedipus", "The Greek hero who answered its riddle."],
+    ["egypt", "The land where the Great Sphinx guards the pyramids."],
+    ["pyramid", "A huge stone tomb with four triangular sides."],
+    ["enigma", "A baffling mystery, and the name of a German code machine."]]},
+  {n:"Hive Queen", every:12, dmg:1, look:{body:[.25,.24], wings:"bee", stripes:1, antennae:1, eyes:2, crown:1, legs:2}, names:[
+    ["honeycomb", "Her wax-walled palace of hexagons."],
+    ["nectar", "Sweet juice her workers sip from flowers."],
+    ["pollen", "Yellow dust carried from flower to flower."],
+    ["swarm", "A buzzing cloud of her subjects on the move."],
+    ["drone", "A male bee that does no work."]]},
 ];
 
 /* ---------- dictionary ---------- */
@@ -286,6 +362,7 @@ Promise.resolve().then(() => JSON.parse(document.getElementById("words").textCon
   SEVENS = common.filter(w => w.length === 7);
   VALID = new Set(common);
   for (const w of j.extra.split(" ")) VALID.add(w);
+  for (const f of FOES) for (const [w] of f.names) VALID.add(w);   // every True Name counts as a word
   wordsReady = true; refreshStart();
 }).catch(() => { wordsFailed = true; refreshStart(); });
 
@@ -433,7 +510,7 @@ function say(text, kind = "") { const m = $("#msg"); m.textContent = text; m.cla
 function renderAll() {
   renderHearts(); renderInk(); renderSlots(); renderRule(); renderEntry(); renderKeys();
   $("#foeName").textContent = S.foe.n;
-  $("#clue").textContent = `“${S.foe.clue}”`;
+  $("#clue").textContent = `“${S.clue}”`;
   $("#foeCount").textContent = `Foe ${S.foeN + 1}`;
 }
 function renderTimers() {
@@ -502,7 +579,7 @@ function startRun() {
 function nextFoe() {
   if (!S.bag.length) S.bag = shuffle(FOES.slice());
   S.foe = S.bag.pop();
-  S.name = S.foe.name;
+  [S.name, S.clue] = pick(S.foe.names);
   S.found = new Set(); S.known = new Set(); S.out = new Set();
   S.atk = 0; S.cd = 0; S.input = ""; S.fightTime = 0; S.fightSpells = 0; S.scrib = 0; S.lunge = 0;
   S.casting = false; S.rule = null;
@@ -820,7 +897,7 @@ function drawFoe() {
 
 /* ---------- boot ---------- */
 function boot() {
-  S.foe = FOES[0]; S.name = S.foe.name; S.rule = null; S.casting = false;
+  S.foe = FOES[0]; [S.name, S.clue] = S.foe.names[0]; S.rule = null; S.casting = false;
   renderAll(); renderTimers(); say("");
   startCard();
   requestAnimationFrame(t => { last = t; sizeCanvas(); drawFoe(); requestAnimationFrame(loop); });
