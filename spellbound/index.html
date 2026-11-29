@@ -829,7 +829,7 @@ function menu() {
     <p class="lead">${name ? `Welcome back, Wordsmith ${Cap(name)}.` : "Something is eating the letters. New here? Start with the Tutorial."}</p>
     <div class="menu">
       ${!today
-        ? `<button class="btn sk" id="dailyBtn" disabled>Daily Run<small>Today's run hasn't been written yet. Try the Archive.</small></button>`
+        ? `<button class="btn sk" id="dailyBtn" disabled>Daily Run<small>Today's run hasn't been written yet. Try the Archive.</small><small class="next-run"></small></button>`
         : rec
         ? `<button class="btn alt sk done" id="dailyBtn"><span class="stamp">Done today</span>Daily Run #${dailyNum(today)}<small>${today.title} · ${rec.won ? "you won" : "you fell"}. Tap to see your result.</small><small class="next-run"></small></button>`
         : `<button class="btn sk" id="dailyBtn">Daily Run #${dailyNum(today)}<small>${today.title} · not played yet</small></button>`}
@@ -876,8 +876,6 @@ let menuDay = "";
 function nextRunText() {
   const now = new Date(), midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const mins = Math.max(1, Math.ceil((midnight - now) / 60000)), h = Math.floor(mins / 60), m = mins % 60;
-  const tomorrow = dayKey(midnight);
-  if (!DAILIES.some(d => d.date === tomorrow)) return "No new Daily Run has been written for tomorrow yet.";
   return `Next Daily Run unlocks in ${h ? `${h}h ` : ""}${m}m (at midnight).`;
 }
 function tickNextRun() { document.querySelectorAll(".next-run").forEach(el => el.textContent = nextRunText()); }
