@@ -260,100 +260,102 @@ const MIN_SPELL = 4;       // spell words need at least this many letters
 
 /* ---------- foes: several possible True Names, each with its own riddling clue ---------- */
 const FOES = [
-  {n:"Lantern Moth", every:9, dmg:1, look:{body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"o"}, names:[
+  {n:"Lantern Moth", every:16, dmg:1, look:{body:[.26,.24], wings:"moth", antennae:1, eyes:2, mouth:"o"}, names:[
     ["flame", "Born from friction, it eats everything and dies of thirst."],
-    ["cocoon", "Wrapped up in its own work, it comes out a different creature."],
-    ["dusk", "The light it wakes to is the light everyone else is losing."],
-    ["wool", "Its young dine on what a flock wore first."]]},
-  {n:"Frost Wolf", every:8, dmg:1, look:{body:[.34,.25], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, names:[
+    ["desire", "A hunger with no stomach."],
+    ["powder", "Snow that falls fresh and fine, or the black kind that goes bang."],
+    ["library", "A house where thousands of voices wait in silence to be opened."],
+    ["fragile", "Easily broken, like a heart, a truce or an eggshell."]]},
+  {n:"Frost Wolf", every:15, dmg:1, look:{body:[.34,.25], ears:1, eyes:2, mouth:"teeth", legs:4, tail:1}, names:[
     ["winter", "After its solstice, every day is a little longer."],
-    ["icicle", "It grows from the top down, and its tip is always crying."],
-    ["blizzard", "When the snow stops falling and starts flying."],
-    ["howl", "Its song is addressed to something that has never once replied."]]},
-  {n:"Ink Imp", every:9, dmg:1, look:{body:[.22,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}, names:[
+    ["silver", "Second place's reward, and the one metal a werewolf fears."],
+    ["hunger", "The best sauce for any meal, so they say."],
+    ["loyalty", "What a hound gives freely and a cat never promises."],
+    ["eclipse", "When the moon steals the sun's seat at noon."]]},
+  {n:"Ink Imp", every:16, dmg:1, look:{body:[.22,.26], horns:1, eyes:2, mouth:"grin", legs:2, arms:1, tail:1}, names:[
     ["shadow", "Longest at sunset, gone at midnight."],
-    ["smudge", "The proof that you turned the page too soon."],
-    ["quill", "Plucked from a wing to give words their flight."],
-    ["blot", "One on the landscape is an eyesore. One on your copybook is a disgrace."],
-    ["mischief", "Trouble with a grin on its face."]]},
-  {n:"Paper Dragon", every:11, dmg:1, look:{body:[.28,.24], wings:"bat", horns:1, eyes:2, mouth:"teeth", legs:2, tail:1}, names:[
+    ["secret", "Once you share it, you no longer have it."],
+    ["signature", "The one word you write the same way your whole life."],
+    ["prank", "A joke that is played rather than told."],
+    ["blot", "One on the landscape is an eyesore. One on your copybook is a disgrace."]]},
+  {n:"Paper Dragon", every:18, dmg:1, look:{body:[.28,.24], wings:"bat", horns:1, eyes:2, mouth:"teeth", legs:2, tail:1}, names:[
     ["origami", "Its cranes never fly, and its rules forbid scissors."],
-    ["crease", "Iron it out of trousers, or fold it into a swan."],
+    ["treasure", "What the X marks, if the map is honest."],
+    ["letter", "One of twenty-six, or a whole page sealed and sent."],
     ["kite", "It only rises while you pull against it, and falls when the wind does."],
-    ["parchment", "The flock's last gift to scholars."]]},
-  {n:"Thorn Witch", every:10, dmg:1, look:{body:[.22,.28], hat:1, eyes:2, mouth:"grin", arms:1, legs:2, spikes:1}, names:[
+    ["wishbone", "Two pull, one wins, and the winner keeps quiet about what they asked for."]]},
+  {n:"Thorn Witch", every:17, dmg:1, look:{body:[.22,.28], hat:1, eyes:2, mouth:"grin", arms:1, legs:2, spikes:1}, names:[
     ["bramble", "It tears at your sleeves in summer and repays you in purple."],
-    ["cauldron", "A pot-bellied thing with three legs that never walks."],
-    ["broomstick", "By day it sweeps. By night it soars."],
-    ["nettle", "Grasp it firmly and it won't hurt you, or so the saying goes."],
-    ["hemlock", "A philosopher's final cup."]]},
-  {n:"Candle Ghost", every:9, dmg:1, look:{body:[.24,.28], ghost:1, flame:1, eyes:2, mouth:"o"}, names:[
+    ["rose", "By any other name it would smell as sweet."],
+    ["curse", "A wish made for someone else's misfortune."],
+    ["hemlock", "A philosopher's final cup."],
+    ["spindle", "One prick from it, and a princess slept for a hundred years."]]},
+  {n:"Candle Ghost", every:16, dmg:1, look:{body:[.24,.28], ghost:1, flame:1, eyes:2, mouth:"o"}, names:[
     ["flicker", "What a flame does when something passes that you can't see."],
-    ["wick", "It drinks wax and burns for it."],
-    ["haunt", "To linger where you're not wanted, long after you should have left."],
-    ["vigil", "Staying up on purpose, for someone who won't be coming home."],
+    ["memory", "It lives in your head and gets lost without ever leaving."],
+    ["birthday", "The one day a year you're expected to blow out every light."],
+    ["whisper", "Speech with the voice taken out."],
     ["seance", "Hands joined, lights out, and a question for someone who isn't breathing."]]},
-  {n:"Stone Troll", every:14, dmg:2, look:{body:[.36,.29], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1}, names:[
-    ["boulder", "Too big to skim, too small to climb."],
+  {n:"Stone Troll", every:24, dmg:2, look:{body:[.36,.29], eyes:1, mouth:"teeth", arms:1, legs:2, heavy:1}, names:[
     ["bridge", "You walk over it while it shelters someone underneath."],
-    ["granite", "Speckled grey stone, harder than a troll's heart."],
-    ["moss", "It's said to grow on the side of the tree that faces away from the sun."],
-    ["rubble", "What a wall becomes after a troll leans on it."]]},
-  {n:"Mirror Wraith", every:10, dmg:1, look:{body:[.22,.3], ghost:1, eyes:3, mouth:"line", arms:1}, names:[
+    ["statue", "A still figure in the square that the pigeons treat as furniture."],
+    ["mountain", "It has a foot and a peak, but it can't walk or see."],
+    ["sunrise", "What the rooster announces, every single day."],
+    ["toll", "The price of crossing, or the slow ringing of a bell."]]},
+  {n:"Mirror Wraith", every:17, dmg:1, look:{body:[.22,.3], ghost:1, eyes:3, mouth:"line", arms:1}, names:[
     ["vanity", "A fair in Thackeray, and a sin."],
-    ["reflection", "Deep thought, or a face that copies yours perfectly but backwards."],
     ["echo", "It answers every call in the mountains, but only with your own words."],
-    ["narcissus", "A yellow spring flower that hangs its head, named for a boy who only looked down."]]},
-  {n:"Storm Crow", every:8, dmg:1, look:{body:[.25,.24], wings:"bird", beak:1, eyes:2, legs:2, bolt:1}, names:[
+    ["twin", "Born on the same day as you, and looking at you like a mirror that breathes."],
+    ["opposite", "What left is to right, and where you'll find whoever sits across the table."],
+    ["luck", "Break a mirror and you'll have seven years of the bad kind."]]},
+  {n:"Storm Crow", every:15, dmg:1, look:{body:[.25,.24], wings:"bird", beak:1, eyes:2, legs:2, bolt:1}, names:[
     ["thunder", "Thor's trade, and the sound of a stampede."],
     ["omen", "A black cat crossing your path is said to be a bad one."],
-    ["scarecrow", "He stands in a field all summer with his arms out, and nobody hugs him."],
-    ["tempest", "Prospero conjured one. So does the weather, now and then."],
-    ["murder", "Crows gather for one. So does a detective."]]},
-  {n:"Clockwork Owl", every:11, dmg:1, look:{body:[.27,.3], ears:1, eyes:2, big:1, beak:1, wings:"fold", legs:2}, names:[
-    ["midnight", "The hour that belongs to two days at once."],
-    ["pendulum", "It swings from tick to tock and never gets anywhere."],
-    ["talon", "A hunter's hook at the end of a feathered leg."],
+    ["murder", "Crows gather for one. So does a detective."],
+    ["trinket", "A small shiny thing worth almost nothing, kept anyway."],
+    ["tempest", "Prospero conjured one. So does the weather, now and then."]]},
+  {n:"Clockwork Owl", every:18, dmg:1, look:{body:[.27,.3], ears:1, eyes:2, big:1, beak:1, wings:"fold", legs:2}, names:[
     ["wisdom", "The last teeth to arrive are named after it."],
-    ["nocturnal", "Working the night shift by nature, like a bat or a badger."]]},
-  {n:"Bog Hag", every:10, dmg:1, look:{body:[.3,.27], eyes:2, mouth:"grin", arms:1, drip:1, legs:2}, names:[
+    ["pendulum", "It swings from tick to tock and never gets anywhere."],
+    ["question", "What \"who?\" always is."],
+    ["alarm", "It wakes you rudely, and then you blame it for doing its job."],
+    ["midnight", "The hour that belongs to two days at once."]]},
+  {n:"Bog Hag", every:17, dmg:1, look:{body:[.3,.27], eyes:2, mouth:"grin", arms:1, drip:1, legs:2}, names:[
     ["quagmire", "Sticky ground, or a sticky situation."],
-    ["toadstool", "Furniture for a frog that would poison you."],
     ["wart", "Cromwell wanted his portrait painted with these and all."],
-    ["potion", "Brewed in a pot, sipped in hope, regretted by morning."],
-    ["leech", "A healer's pet that drinks your sickness out along with your blood."]]},
-  {n:"Tide Serpent", every:13, dmg:2, look:{body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}, names:[
-    ["whirlpool", "Charybdis was one."],
+    ["mist", "A cloud that came down to walk on the ground."],
+    ["recipe", "Steps that end in something you can eat, or something you really shouldn't."],
+    ["prince", "What a kissed frog becomes, in the old tales."]]},
+  {n:"Tide Serpent", every:22, dmg:2, look:{body:[.22,.2], serpent:1, eyes:2, mouth:"teeth", spikes:1}, names:[
     ["kraken", "Norse sailors blamed it for ships that vanished in calm water."],
-    ["shipwreck", "Treasure hunters dive for it. Crusoe survived one."],
-    ["abyss", "\"The deep\" is too shallow a word for it."],
-    ["leviathan", "Hobbes named his book after this giant of the deep."]]},
-  {n:"Grave Knight", every:12, dmg:2, look:{body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1}, names:[
+    ["leviathan", "Hobbes named his book after this giant of the deep."],
+    ["moon", "It drags the sea back and forth without ever touching it."],
+    ["anchor", "It holds a ship still by going down alone."],
+    ["siren", "Her song is beautiful, and the rocks are waiting."]]},
+  {n:"Grave Knight", every:20, dmg:2, look:{body:[.24,.3], helmet:1, eyes:2, arms:1, legs:2, sword:1}, names:[
     ["silence", "Say its name and you break it."],
     ["epitaph", "Last words you never got to say, carved for you anyway."],
     ["oath", "Sworn on a sword or a Bible, or let loose when you stub your toe."],
-    ["crypt", "A room beneath the church where the guests never leave."],
-    ["joust", "Tilting at a rival on horseback with a very long stick."]]},
-  {n:"Hourglass Golem", every:14, dmg:2, look:{body:[.26,.32], hourglass:1, eyes:2, arms:1, legs:2}, names:[
+    ["chess", "A war fought on sixty-four squares in which no one bleeds."],
+    ["widow", "She wears black for someone who isn't coming back."]]},
+  {n:"Hourglass Golem", every:24, dmg:2, look:{body:[.26,.32], hourglass:1, eyes:2, arms:1, legs:2}, names:[
     ["patience", "What it tests grain by grain, and what you'll need to outlast it."],
-    ["sand", "It builds castles that last until the tide comes in."],
     ["clay", "Potters throw it, but never away."],
     ["decade", "Ten candles' worth of birthdays."],
-    ["deadline", "The moment the last grain falls and the task is still undone."]]},
-  {n:"Riddle Sphinx", every:10, dmg:1, look:{body:[.33,.24], ears:1, eyes:2, mouth:"line", legs:4, tail:1, wings:"fold"}, names:[
-    ["morning", "According to this foe, when a man walks on four legs."],
-    ["oedipus", "He solved this foe's riddle, then unknowingly married his mother."],
-    ["egypt", "Its river runs north, and its kings were buried with their cats."],
-    ["desert", "A sea with no water, whose waves are made of wind."],
+    ["beach", "Where the land ends in a million tiny pieces."],
+    ["tomorrow", "It never arrives, though it's always on its way."]]},
+  {n:"Riddle Sphinx", every:17, dmg:1, look:{body:[.33,.24], ears:1, eyes:2, mouth:"line", legs:4, tail:1, wings:"fold"}, names:[
+    ["morning", "In the old riddle, when a man walks on four legs."],
     ["cipher", "Writing meant for only one pair of eyes."],
-    ["pyramid", "A tomb that points at the sky from four sides at once."],
-    ["enigma", "Something that refuses to be understood, however long you stare."]]},
-  {n:"Hive Queen", every:12, dmg:1, look:{body:[.25,.24], wings:"bee", stripes:1, antennae:1, eyes:2, crown:1, legs:2}, names:[
-    ["honeycomb", "Its cells hold no prisoners, only sweetness."],
+    ["desert", "A sea with no water, whose waves are made of wind."],
+    ["curiosity", "It killed the cat, they say."],
+    ["nine", "How many lives a cat is said to have."]]},
+  {n:"Hive Queen", every:20, dmg:1, look:{body:[.25,.24], wings:"bee", stripes:1, antennae:1, eyes:2, crown:1, legs:2}, names:[
     ["nectar", "Drink of the gods, and dessert for a bee."],
-    ["pollen", "Golden dust stolen from one flower and gifted to the next."],
+    ["crown", "Worn by one head, and said to make it lie uneasy."],
     ["swarm", "What a hive does when it moves house."],
-    ["drone", "The idle prince of the hive, fed by sisters who do all the work."]]},
+    ["honeymoon", "The sweet first month after the vows."],
+    ["sting", "A bee's last word."]]},
 ];
 
 /* ---------- dictionary ---------- */
