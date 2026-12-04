@@ -200,13 +200,14 @@ GACHA_ARMY.frog.banners.push({id: 'frog-festive', name: 'Gifts for the Capital',
 GACHA_ARMY.frog.troops.elves = {stars: [1, 2], generic: ['xblade', 'xaxe', 'xpike', 'xbow', 'xscribe'],
   names: ['Jingle', 'Tinsel', 'Sprout', 'Holly', 'Pudding', 'Bauble', 'Sleet', 'Cracker', 'Nutmeg', 'Figgy', 'Wassail', 'Snowdrop', 'Mince', 'Clove', 'Ivy']};
 // ---------- January banner (paid with Chimes) ----------
-// Raepublic: Willow's Starlight Scholar (attire only, as on Across the Stream); the ★ and ★★ are Republic soldiers.
+// Raepublic: Willow's Starlight Scholar (attire) and Mr Carrot Cake (a new ★★★, this banner only); the ★ and ★★ are
+// Republic soldiers.
 // Friggliarchy: Tiggle's Life of the Party (attire) and Jiggle Jaggle, Tiggle's uncle (a new ★★★, this banner only);
 // the ★ and ★★ are the Court's own frog soldiers.
 GACHA_ARMY.rae.banners.push({id: 'rae-newyear', name: 'Wishes on the First Star', kind: 'featured', event: 'newyear', currency: 'gifts',
-  featured: [], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
+  featured: [], pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
   tease: "A folded paper star tied to a bell-rope, with a wish written inside and then carefully crossed out.",
-  blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. The ★ and ★★ are Republic soldiers."});
+  blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. Also featuring Mr Carrot Cake, a rabbit who dresses and speaks like a frog lord and has come to the Republic for the New Year to teach it some manners. He is an archer, and an enemy he hits is told off: it deals 2 less damage until the end of its next turn. The ★ and ★★ are Republic soldiers."});
 GACHA_ARMY.frog.banners.push({id: 'frog-newyear', name: 'The Midnight Ball', kind: 'featured', event: 'newyear', currency: 'gifts',
   featured: [], pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
   tease: "An invitation on thick cream card, edged in gold leaf, to the Lily Court's New Year Ball. The Prince's attendance is required.",

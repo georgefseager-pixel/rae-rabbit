@@ -175,7 +175,7 @@ const baitTurn = d => B?.vs ? sideOfTeam(d) === 'e' : phase === 'e' && sideOfTea
 function calc(a, d, ap, dp){
   if (a.w === 'staff') return {can: false, dmg: 0, hit: 0, crit: 0, dbl: false, tri: 0};
   const t = d.offbal ? {def: 0, avo: 0} : ter(dp.x, dp.y), tri = triangle(a.w, d.w), dist = man(ap, dp);   // Off Balance: no cover
-  let atk = a.atk + (solo(a, ap) ? 3 : 0) + (d.naughty ? 2 : 0) + (a.present ? 3 : 0), def = d.def + t.def + (d.seams || 0), hitB = 0, critB = 0;
+  let atk = a.atk + (solo(a, ap) ? 3 : 0) + (d.naughty ? 2 : 0) + (a.present ? 3 : 0) - (a.scolded ? 2 : 0), def = d.def + t.def + (d.seams || 0), hitB = 0, critB = 0;
   if (besideRae(a, ap)) atk += 1;
   if (besideRae(d, dp)) def += 1;
   if (hasAb(a, 'lancecharge') && (a.movedDist || 0) >= 3) atk += 3;
@@ -198,6 +198,9 @@ function calc(a, d, ap, dp){
   };
 }
 // a small popup the first time an ability changes something, so players see it working
+// Mind Your Manners: a told-off unit stays told off through its own next turn. At the start of each side's turn,
+// its told-off units are marked as having started that turn, and the other side's, if they already have, recover.
+function scoldTick(side){ for (const u of units) if (u.scolded){ if (sideOfTeam(u) === side) u.scoldSeen = true; else if (u.scoldSeen) u.scolded = false; } }
 function abilityPop(u, id){ const A = ABILITIES[id]; if (A) popup(u, `${A.icon} ${A.name}`, '#ecc673'); }
 
 // ---------- Map animation ----------
@@ -296,6 +299,7 @@ async function strike(a, d, f){
       for (const o of alliesNear(d, d, 1)) if (o.hp > 1){ const h = Math.min(2, o.hp - 1); o.hp -= h; o.shp = o.hp; any = true; setTimeout(() => popup(o, `🌠 ${h}`, '#ffe08a'), 250); }
       if (any) abilityPop(a, 'starfall');
     }
+    if (hasAb(a, 'manners') && d.hp > 0){ if (!d.scolded) setTimeout(() => popup(d, '🎩 Told off!', '#f6c888'), 300); d.scolded = true; d.scoldSeen = false; }   // Mind Your Manners: −2 damage until the end of its next turn
     if (hasAb(a, 'naughty') && d.hp > 0 && !d.naughty){ d.naughty = true; abilityPop(a, 'naughty'); }   // Naughty List: +2 damage from everyone, all battle
     if (a.w === 'hook' && d.hp > 0) hookPull(a, d, scene);   // a hook drags what it catches one square closer
     if (d.lord && d.team === 'p' && dmg > 0) B.lordHit = true;
@@ -498,7 +502,7 @@ function unitHTML(u){
       <div class="hprow">HP ${u.hp}/${u.mhp}<div class="bar"><i style="width:${pct}%;background:${col}"></i></div></div>
       <div class="meta"><b>${u.wname}</b> · ${WTYPE[u.w]} · Rng ${u.rng[0] === u.rng[1] ? u.rng[0] : u.rng.join("–")}${note}</div>
       <div class="tr">${tn}${t.def || t.avo ? ` <b>+${t.def} Def +${t.avo} Avo</b>` : ''}</div>
-      ${abilityOf(u) ? `<div class="abl">${abilityIcon(u)}${u.seams ? ' <i>Mended: +2 Def</i>' : ''}${u.hobbled ? ' <i>Slowed</i>' : ''}${smellsBlood(u) ? ' <i>🦈 Smells blood: +2 Mov</i>' : ''}${u.naughty ? ' <i>📜 Naughty: +2 damage taken</i>' : ''}${u.fuse ? ' <i>🧨 Lit fuse: goes off next enemy turn</i>' : ''}${u.offbal ? ' <i>🎀 Off balance: no cover, −20 Avoid</i>' : ''}${u.grieved ? ' <i>📜 On Princess\'s list: she deals +3 damage</i>' : ''}${u.cheers ? ` <i>🏆 Crowd Pleaser: +${u.cheers} damage</i>` : ''}${u.ranFar ? ' <i>🍪 Can\'t catch him: −25 Hit against him</i>' : ''}${u.present ? ' <i>🎁 Present: +3 damage next fight</i>' : ''}${u.sanct ? ' <i>🪷 Sanctuary: enemies leave them be</i>' : ''}</div>` : (u.seams || u.hobbled || u.naughty || u.fuse || u.offbal || u.grieved || u.present || u.sanct) ? `<div class="abl">${u.seams ? '<i>Mended: +2 Def</i>' : ''}${u.hobbled ? ' <i>Slowed: 1 square</i>' : ''}${u.naughty ? ' <i>📜 Naughty: +2 damage taken</i>' : ''}${u.fuse ? ' <i>🧨 Lit fuse: goes off next enemy turn</i>' : ''}${u.offbal ? ' <i>🎀 Off balance: no cover, −20 Avoid</i>' : ''}${u.grieved ? ' <i>📜 On Princess\'s list: she deals +3 damage</i>' : ''}${u.cheers ? ` <i>🏆 Crowd Pleaser: +${u.cheers} damage</i>` : ''}${u.present ? ' <i>🎁 Present: +3 damage next fight</i>' : ''}${u.sanct ? ' <i>🪷 Sanctuary: enemies leave them be</i>' : ''}</div>` : ''}
+      ${abilityOf(u) ? `<div class="abl">${abilityIcon(u)}${u.seams ? ' <i>Mended: +2 Def</i>' : ''}${u.hobbled ? ' <i>Slowed</i>' : ''}${smellsBlood(u) ? ' <i>🦈 Smells blood: +2 Mov</i>' : ''}${u.naughty ? ' <i>📜 Naughty: +2 damage taken</i>' : ''}${u.fuse ? ' <i>🧨 Lit fuse: goes off next enemy turn</i>' : ''}${u.offbal ? ' <i>🎀 Off balance: no cover, −20 Avoid</i>' : ''}${u.grieved ? ' <i>📜 On Princess\'s list: she deals +3 damage</i>' : ''}${u.cheers ? ` <i>🏆 Crowd Pleaser: +${u.cheers} damage</i>` : ''}${u.ranFar ? ' <i>🍪 Can\'t catch him: −25 Hit against him</i>' : ''}${u.present ? ' <i>🎁 Present: +3 damage next fight</i>' : ''}${u.sanct ? ' <i>🪷 Sanctuary: enemies leave them be</i>' : ''}${u.scolded ? ' <i>🎩 Told off: −2 damage</i>' : ''}</div>` : (u.seams || u.hobbled || u.naughty || u.fuse || u.offbal || u.grieved || u.present || u.sanct || u.scolded) ? `<div class="abl">${u.seams ? '<i>Mended: +2 Def</i>' : ''}${u.hobbled ? ' <i>Slowed: 1 square</i>' : ''}${u.naughty ? ' <i>📜 Naughty: +2 damage taken</i>' : ''}${u.fuse ? ' <i>🧨 Lit fuse: goes off next enemy turn</i>' : ''}${u.offbal ? ' <i>🎀 Off balance: no cover, −20 Avoid</i>' : ''}${u.grieved ? ' <i>📜 On Princess\'s list: she deals +3 damage</i>' : ''}${u.cheers ? ` <i>🏆 Crowd Pleaser: +${u.cheers} damage</i>` : ''}${u.present ? ' <i>🎁 Present: +3 damage next fight</i>' : ''}${u.sanct ? ' <i>🪷 Sanctuary: enemies leave them be</i>' : ''}${u.scolded ? ' <i>🎩 Told off: −2 damage</i>' : ''}</div>` : ''}
     </div></div>
     ${parley}
     <div class="stats">${[[isMagic(u.w) ? 'Mag' : 'Atk', u.atk], ['Def', u.def], ['Spd', u.spd], ['Skl', u.skl], ['Mov', u.mov]].map(([l, v]) => `<div><small>${l}</small><span>${v}</span></div>`).join('')}</div>`;
@@ -734,6 +738,7 @@ async function startPlayerPhase(){
   for (const u of units){ u.movedDist = 0; u.guardUsed = false; if (u.seams && units.find(h => h.id === u.seamsBy && sideOfTeam(h) === 'p')) u.seams = 0; }
   for (const u of units) if (sideOfTeam(u) !== 'p') u.hobbled = false;   // enemies' slowed turn is over
   for (const u of units) if (sideOfTeam(u) === 'p') u.ranFar = false;   // Can't Catch Me lasts until his next turn
+  scoldTick('p');
   refreshTop(); panelIdle();
   Music.want(B.bossMusic ? 'boss' : 'battle'); Sfx.play('phase', 'p');
   if (B.vs) await showBanner(`${VS_NAME[B.vs.cur].toUpperCase()}'S TURN`, `Turn ${ROMAN(turn)}`, 'vs-' + B.vs.cur);
@@ -872,6 +877,7 @@ async function enemyPhase(){
   if (B.objective.type === 'bells' && await ringBells('p')) return;
   for (const u of units) if (sideOfTeam(u) !== 'p') u.sanct = false;
   for (const u of units) if (sideOfTeam(u) !== 'p') u.offbal = false;
+  scoldTick('e');
   for (const u of units) if (sideOfTeam(u) === 'p') u.planted = (u.movedDist || 0) <= 1;   // Plant the Spear: braced if she barely moved
   for (const u of units){ u.movedDist = 0; u.baitUsed = false; u.guardUsed = false; if (sideOfTeam(u) === 'p') u.hobbled = false; else u.ranFar = false;
     if (u.seams && units.find(h => h.id === u.seamsBy && sideOfTeam(h) !== 'p')) u.seams = 0; }

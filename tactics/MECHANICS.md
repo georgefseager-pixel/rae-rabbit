@@ -148,6 +148,8 @@ and The Lesson, which only help the player.
 | Tilly Tealbottom | Do Come Closer | an enemy her hook pulls in is Off Balance until its next turn: no terrain cover, −20 Avoid (also as the F4-3 boss) | pull a target into your allies, then pile in |
 | Ducky | Blood in the Water | while any enemy is below half HP he gets +2 Mov; +2 damage against enemies below half HP (also as an enemy boss, R4-6, R4-7) | finishing wounded enemies, hit-and-run |
 | Chriggle Chraggle | Naughty List | an enemy he hits is marked (📜 on its token) and takes +2 damage from everyone for the rest of the battle | bosses, tanky foes |
+| Jiggle Jaggle | Just Here for the Party | enemy AI scores attacks on him −500, so enemies only hit him when nobody else is in reach | healing near the front |
+| Mr Carrot Cake | Mind Your Manners | an enemy he hits is told off: −2 damage until the end of its own next turn (`scolded`, cleared by `scoldTick`) | blunting a counter-push from range |
 
 ## Unit behaviour (spawn `ai`)
 
@@ -415,7 +417,7 @@ with a short tutorial once per season per route (flag `tut-event-<id>-<year>-<ck
 
 | Event | When | Raepublic | Friggliarchy | Currency |
 |---|---|---|---|---|
-| Ring in the New Year (`newyear`) | January | NY-R The Shift Bells (Rae, Flopsy and Willow ring the old mine watch-post bells, 3 bells; real battle) | NY-F The War Camp Bells (Tiggle's team against Biggle's, 4 bells; a training match, Biggle on the other side) | Rabbit Chimes / Frog Chimes. Raepublic banner "Wishes on the First Star" (attire Starlight Scholar for Willow, no new ★★★; Republic soldiers). Friggliarchy banner "The Midnight Ball" (attire Life of the Party for Tiggle, plus the new ★★★ **Jiggle Jaggle**, Tiggle's uncle: a Reveller healer with a staff, Mov 4, and the ability Just Here for the Party (`partyguest`: enemy AI scores attacks on him −500, so they only hit him when nobody else is in reach); supports with Tiggle C–A, no side stories; the Court's frog soldiers) |
+| Ring in the New Year (`newyear`) | January | NY-R The Shift Bells (Rae, Flopsy and Willow ring the old mine watch-post bells, 3 bells; real battle) | NY-F The War Camp Bells (Tiggle's team against Biggle's, 4 bells; a training match, Biggle on the other side) | Rabbit Chimes / Frog Chimes. Raepublic banner "Wishes on the First Star" (attire Starlight Scholar for Willow, plus the new ★★★ **Mr Carrot Cake**: a former kitchen rabbit who dresses and talks like a frog lord, a Gentlerabbit archer (bow, range 2) with Mind Your Manners; supports with Rae C–A, no side stories; Republic soldiers). Friggliarchy banner "The Midnight Ball" (attire Life of the Party for Tiggle, plus the new ★★★ **Jiggle Jaggle**, Tiggle's uncle: a Reveller healer with a staff, Mov 4, and the ability Just Here for the Party (`partyguest`: enemy AI scores attacks on him −500, so they only hit him when nobody else is in reach); supports with Tiggle C–A, no side stories; the Court's frog soldiers) |
 | The Festive Season (`december`) | December | XM-R How Rae Stole Christmas (intercept 8 couriers), banner "A Sack Full of Rabbits" (★★★ Ilc the Scout, a frog defector with a spear; attire Hoppy Xmas for Flopsy) | XM-F Froggy Festivities (escort 8 couriers for 6 turns), banner "Gifts for the Capital" (★★★ Chriggle Chraggle, tome Gift-Bringer; attire Gingerbiggle) | Rabbit Gifts / Frog Gifts |
 
 Debug menu, Time section: "December on/off" and "January on/off" set a pretend month (`SAVE.debugMonth`; events follow `gameMonth()`); "New day" moves

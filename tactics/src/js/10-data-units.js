@@ -73,6 +73,7 @@ const CLASSES = {
   xscribe:   {name: 'Carol Scribe',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'Book of Carols',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
   courier:   {name: 'Gift Courier',   w: 'sword', rng: [1,1], mt: 'foot',    wname: 'Candy Cane',        base: {mhp:17,atk:5, def:3, spd:9,skl:5,mov:4}, g: {mhp:40,atk:20,def:20,spd:30,skl:20}},   // December event: carries presents, runs for the road
   giftgiver: {name: 'Gift-Bringer',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'The Naughty List',  base: {mhp:20,atk:11,def:4, spd:6,skl:9,mov:5}, g: {mhp:60,atk:50,def:25,spd:35,skl:55}},   // Chriggle Chraggle (December banner)
+  gentleman: {name: 'Gentlerabbit',   w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Carrot Longbow',    base: {mhp:20,atk:10,def:5, spd:5,skl:9,mov:5}, g: {mhp:70,atk:45,def:30,spd:30,skl:55}},   // Mr Carrot Cake (New Year banner): a sturdy archer
   reveller:  {name: 'Reveller',       w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Party Sceptre',     base: {mhp:22,atk:6, def:4, spd:3,skl:6,mov:4}, g: {mhp:75,atk:45,def:30,spd:20,skl:40}},   // Jiggle Jaggle (New Year banner): a sturdy, slow healer
   // Monkeyland (Chapter Three). mt 'climb': monkeys go through trees and flowers (F) as if it were open ground.
   mkacro:    {name: 'Acrobat',        w: 'sword', rng: [1,1], mt: 'climb',   wname: 'Petal Sabre',       base: {mhp:18,atk:10,def:3, spd:10,skl:9,mov:6}, g: {mhp:55,atk:40,def:20,spd:60,skl:55}},
@@ -154,6 +155,7 @@ const LOOKS = {
   workerMend:{sp:'bun', ears:'lop', fur:'#e4d4bc', light:'#f4ead8', dark:'#a8967c', scarf:'#7a6a58', gear:'heart'},
   thin:      {sp:'bun', ears:'lop', fur:'#cfc4b4', light:'#e6ddd0', dark:'#8a7e70', gear:'none', small:true},
   bandit:    {sp:'bun', ears:'up', fur:'#efe8de', light:'#fbf7f1', dark:'#a89c8c', scarf:'#b5302a', gear:'bandana', band:'#b5302a'},
+  carrotcake:{sp:'bun', ears:'lop', fur:'#e8a85a', light:'#f6c888', dark:'#a8682c', scarf:'#3f5a2a', gear:'none', big:true},   // art/carrotcake-*.png
   // Rare recruits (placeholders)
   condemned: {sp:'bun', ears:'lop', fur:'#efe8de', light:'#fbf7f1', dark:'#a89c8c', scarf:'#3a3436', gear:'mask'},
   // Frogs
@@ -204,7 +206,7 @@ const CLASS_LOOK = {
   xfencer:'soldierxm', xfighter:'soldierxm', xlancer:'soldierxm', xarcher:'soldierxm', xadept:'soldierxm',
   rfencer:'soldier', rfighter:'soldier', rlancer:'soldier', rarcher:'soldier', radept:'soldier',
   captain:'worker', digger:'workerBig', hauler:'worker', pebbler:'workerLop', runner:'worker', patcher:'workerMend', quarter:'workerLop',
-  lily:'guard', bruiser:'bruiser', reed:'reed', blade:'duelist', toadknight:'toadknight', croaker:'croaker', headsman:'headsman', overseer:'rhubarb', marshlord:'fraggle', tribune:'froggle', courtknight:'biggle', roseknight:'biggle', gingerknight:'biggle', courier:'courier', giftgiver:'chriggle', reveller:'jiggle', runaway:'ilc', xblade:'courier', xaxe:'courier', xpike:'courier', xbow:'courier', xscribe:'courier',
+  lily:'guard', bruiser:'bruiser', reed:'reed', blade:'duelist', toadknight:'toadknight', croaker:'croaker', headsman:'headsman', overseer:'rhubarb', marshlord:'fraggle', tribune:'froggle', courtknight:'biggle', roseknight:'biggle', gingerknight:'biggle', courier:'courier', giftgiver:'chriggle', reveller:'jiggle', gentleman:'carrotcake', runaway:'ilc', xblade:'courier', xaxe:'courier', xpike:'courier', xbow:'courier', xscribe:'courier',
   gblade:'blackguard', gaxe:'blackguard', gpike:'blackguard', gscribe:'blackguard', gchaplain:'blackguard',
   gladblade:'gladiator', gladspear:'gladiator', gladaxe:'gladiator', gladbow:'gladiator', gladscribe:'gladiator', gladmedic:'gladiator', gladhook:'gladiator',
   lilyknight:'toadknight', jouster:'tilly', heiress:'princess', pcutlass:'pirate', pboarder:'pirateBig', pharpoon:'pirate', pgunner:'pirate', pshanty:'pirate', psawbones:'pirate', phook:'pirate', shipsurgeon:'tandy', sharkcapt:'ducky',
@@ -231,6 +233,9 @@ const CHARACTERS = {
   patch:    {name:'Patch', faction:'rae', look:'patch', cls:'rfighter', wname:'Corporal\'s Axe', lv:4, stars:3, stats:{mhp:27,atk:13,def:7,spd:6,skl:6,mov:5},   // one-eyed Republic corporal; second Raepublic banner
              retort:'Only the one eye left, frog, and it\'s on you!',
              intro:{title:'Corporal, East Company', text:'Patch has marched at the front of the Republic\'s columns longer than anyone, and lost an eye to a frog patrol doing it. In battle he makes himself the target, so the frogs leave the rabbits behind him alone. He puts in his own stitches, and has a cheerful story for every one.'}},
+  carrotcake:{name:'Mr Carrot Cake', faction:'rae', look:'carrotcake', cls:'gentleman', lv:3, stars:3, stats:{mhp:26,atk:13,def:6,spd:5,skl:11,mov:5},   // New Year banner only
+                retort:'I beg your pardon! You might at least have introduced yourself.',
+                intro:{title:'A Rabbit of Good Manners', text:'Mr Carrot Cake dresses like a frog lord, in green velvet and a plumed hat, and speaks like one too. He was a kitchen rabbit in a frog manor house, where he baked for the family and learned their manners by watching the family at dinner. Now he insists on good manners from every rabbit he meets, and he does not wait to be asked. He shoots carrot-tipped arrows from a gilded longbow, and expects an enemy to apologise.'}},
   ilc:      {name:'Ilc the Scout', faction:'rae', look:'ilc', cls:'runaway', lv:3, stars:3, stats:{mhp:23,atk:12,def:6,spd:9,skl:8,mov:5},   // December banner only: a frog scout who defected
              retort:'Sorry! Sorry. I\'m on the other side now. Merry festival, though!',
              intro:{title:'The Runaway Scout', text:'Every December, Ilc carried presents to the capital past the mine camps, while rabbit children watched from behind the fences. This year the young frog scout brought his sack to the Raepublic instead. He apologises constantly, and wears a red felt nose his mother sewed on to help him find his way home in the snow.'}},
@@ -410,7 +415,7 @@ const STAGE_SIZE = {
 // pose includes the whole horse.
 // A key also matches every art key that starts with it (black covers blackaxe, blackelitered…), the longest match winning.
 // Fraggle's Black Guard: the tall plume takes up much of the picture, so the frog inside reads small.
-const BATTLE_SIZE = {bigglerose: 1.3, tilly: 1.25, black: 1.15, jiggle: 1.15};
+const BATTLE_SIZE = {bigglerose: 1.3, tilly: 1.25, black: 1.15, jiggle: 1.15, carrotcake: 1.1};
 const battleSize = k => { let best = ''; for (const p in BATTLE_SIZE) if (k?.startsWith(p) && p.length > best.length) best = p; return best ? BATTLE_SIZE[best] : 1; };
 
 // How front-portrait art is framed in the small panel and in dialogue, per art key (character + outfit).
@@ -450,6 +455,7 @@ const ART_CROP = {
   ducky:    {panel: ['175% auto', '45% 5%'], talk: ['150% auto', '45% 3%']},
   tandy:    {panel: ['150% auto', '40% 4%'], talk: ['125% auto', '40% 3%']},   // two heads: pull back to fit both   // the hammer is wide: pull back to fit both eyes
   aurora:   {panel: ['165% auto', '50% 6%'], talk: ['130% auto', '50% 4%']},   // the Governess: her crown sits high
+  carrotcake: {panel: ['190% auto', '50% 5%'], talk: ['145% auto', '50% 4%']},   // his hat and plume sit high
   jiggle:   {panel: ['185% auto', '40% 4%'], talk: ['140% auto', '40% 3%']},   // his hat and plume sit high
   chriggle: {panel: ['170% auto', '42% 5%'], talk: ['132% auto', '42% 3%']},
   fragglejr: {panel: ['150% auto', '62% 0%'], talk: ['125% auto', '60% 0%']},   // own portrait; battle sprite and map icon are his father's

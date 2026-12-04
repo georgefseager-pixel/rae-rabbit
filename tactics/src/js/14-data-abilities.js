@@ -34,12 +34,13 @@ const ABILITIES = {
   fuse:        {name: 'Lit Fuse',          icon: '🧨', text: 'An enemy Speshul\'s hook pulls in is left with a lit fuse. At the start of the next enemy turn it goes off: 5 damage to that enemy, and 2 to each of its allies standing next to it. The blast can unstitch them.'},
   blood:       {name: 'Blood in the Water', icon: '🦈', text: 'While any enemy is below half HP, Ducky gets +2 Mov. He also deals +2 damage to any enemy below half HP.'},
   starfall:    {name: 'Shooting Star',     icon: '🌠', text: 'Each time one of Willow\'s spells hits, a shooting star deals 2 damage to every other enemy standing next to her target. It never unstitches anyone: it always leaves them on at least 1 HP.'},
+  manners:     {name: 'Mind Your Manners', icon: '🎩', text: 'An enemy Mr Carrot Cake hits is told off: until the end of its next turn, it deals 2 less damage.'},
   partyguest:  {name: 'Just Here for the Party', icon: '🥂', text: 'Enemies leave Jiggle alone while there is anyone else they can attack.'},
   cork:        {name: 'Pop the Cork',      icon: '🎉', text: 'Each time Tiggle defeats an enemy, every ally within 2 squares of him recovers 4 HP.'},
   nobody:      {name: 'Nobody Comes',      icon: '🌑', text: 'With no ally within 2 squares, Fraggle Jr. gets +3 Atk and +3 Spd.'},
 };
 const CHARACTER_ABILITY = {rae: 'nextto', sister: 'seams', willow: 'lesson', brigand: 'fingers', condemned: 'walkedaway', froggle: 'drawback',
-  patch: 'bait', tiggle: 'listen', biggle: 'holdline', rhubarb: 'digging', executioner: 'onestroke', fragglejr: 'nobody', chriggle: 'naughty', jiggle: 'partyguest', ilc: 'guiding', aurora: 'bend', speshul: 'wecan', ducky: 'blood', tandy: 'scurry', tilly: 'closer', princess: 'grievance', cornelius: 'guardduty', chansey: 'sanctuary'};
+  patch: 'bait', tiggle: 'listen', biggle: 'holdline', rhubarb: 'digging', executioner: 'onestroke', fragglejr: 'nobody', chriggle: 'naughty', jiggle: 'partyguest', carrotcake: 'manners', ilc: 'guiding', aurora: 'bend', speshul: 'wecan', ducky: 'blood', tandy: 'scurry', tilly: 'closer', princess: 'grievance', cornelius: 'guardduty', chansey: 'sanctuary'};
 // The ability of a unit or record: its attire's (if the attire brings one), else its character's.
 const abilityOf = u => u && (ATTIRES[u.attire]?.ability || CHARACTER_ABILITY[u.key]) || null;
 const hasAb = (u, id) => abilityOf(u) === id;
