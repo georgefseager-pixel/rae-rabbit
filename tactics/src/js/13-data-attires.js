@@ -31,7 +31,7 @@ const ATTIRES = {
   raeMilitia: {char: 'rae', outfit: 'militia', name: 'Monkeyland Militia', cls: 'militia', mods: {def: 3, spd: -2, mhp: 2}, ability: 'plant',
               desc: 'The monkeys who crossed the stream made this armour for Rae plate by plate, in the colours of the old Southern Watch. The helmet was built for a monkey, so they cut holes in it for her ears.'},
   // Crossover with Rae Rabbit: Frogpocalypse (71-crossover.js): unlocked with a code found in that game. Rae keeps her
-  // sword (the machete counts as one); a little harder-hitting and quicker, a little less protected. Frog Hunter: +3 HP per frog defeated.
+  // sword (the machete counts as one); a little harder-hitting and quicker, a little less protected. Frog Hunter: +2 damage to frogs.
   raeFrogpocalypse: {char: 'rae', outfit: 'frogpocalypse', name: 'Frogpocalypse', mods: {atk: 1, spd: 1, def: -1}, ability: 'froghunter',
               desc: 'A costume for the crossover with Rae Rabbit: Frogpocalypse: a patched field coat stained green with swamp slime, a red scarf, a pack with a bedroll and a water bottle, and a machete that Rae fights with as a sword.'},
   // Pirates of the Satin Sea (after Chapter Four): Speshul signs on with Ducky's crew. A hook instead of his bow (he still

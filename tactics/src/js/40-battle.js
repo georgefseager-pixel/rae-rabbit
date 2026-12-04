@@ -186,6 +186,7 @@ function calc(a, d, ap, dp){
   if (hasAb(a, 'blood') && d.hp < d.mhp/2) atk += 2;   // Blood in the Water
   if (hasAb(a, 'grievance') && a.grudges?.has(d.id)) atk += 3;   // Every Grievance Noted
   if (hasAb(a, 'crowd')) atk += a.cheers || 0;   // Crowd Pleaser
+  if (hasAb(a, 'froghunter') && d.faction === 'frog') atk += 2;   // Frog Hunter (the Frogpocalypse attire)
   if (hasAb(d, 'cantcatch') && d.ranFar) hitB -= 25;
   if (d.offbal) hitB += 20;   // Off Balance (Tilly's Do Come Closer): −20 Avoid
   return {
@@ -325,7 +326,6 @@ async function strike(a, d, f){
       await wait(500);
     }
     if (d.flees) popup(d, d.fleeWord ? d.fleeWord + '!' : B.ch.spar || B.ch.yields ? 'Yields!' : 'Fled!', '#ecc673');
-    if (hasAb(a, 'froghunter') && d.faction === 'frog' && !a.dead && a.hp < a.mhp){ const h = Math.min(3, a.mhp - a.hp); a.hp += h; a.shp = a.hp; setTimeout(() => popup(a, `🐸 +${h}`, '#9ff0b0'), 250); }   // Frog Hunter
     if (hasAb(a, 'crowd') && (a.cheers || 0) < 3){ a.cheers = (a.cheers || 0) + 1; popup(a, `🏆 The crowd roars! +${a.cheers}`, '#ffd166'); }   // Crowd Pleaser
     if (hasAb(a, 'cork')){ let any = false;   // Pop the Cork: allies within 2 recover 4 HP
       for (const o of alliesNear(a, a, 2)) if (o.hp < o.mhp){ const h = Math.min(4, o.mhp - o.hp); o.hp += h; o.shp = o.hp; any = true; setTimeout(() => popup(o, `🎉 +${h}`, '#9ff0b0'), 250); }
