@@ -425,6 +425,7 @@ const ART_CROP = {
   rae:     {panel: ['225% auto', '33% 2%'], talk: ['190% auto', '33% 2%']},   // uniform
   tigglechampion: {panel: ['190% auto', '50% 3%'], talk: ['145% auto', '50% 2%']},   // Arena Champion attire
   tiggleformal: {panel: ['200% auto', '50% 2%'], talk: ['150% auto', '50% 1%']}, // Formal Wear (log-in reward)
+  raefrogpocalypse: {panel: ['215% auto', '47% 2%'], talk: ['160% auto', '47% 1%']},   // Frogpocalypse attire (crossover)
   raemilitia: {panel: ['175% auto', '48% 8%'], talk: ['135% auto', '48% 6%']},   // Monkeyland Militia attire
   speshulpowder: {panel: ['165% auto', '46% 6%'], talk: ['130% auto', '46% 4%']},   // Powder Monkey attire: the hat sits high
   raecasual: {panel: ['215% auto', '50% 2%'], talk: ['160% auto', '50% 1%']},   // Casual Wear (log-in reward)

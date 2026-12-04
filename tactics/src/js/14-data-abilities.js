@@ -5,6 +5,7 @@
 // (search for the ability id); this file is the list and the wording.
 const ABILITIES = {
   plant:       {name: 'Plant the Spear',   icon: '🔱', text: 'If Rae moves 1 square or less on her turn, then until her next turn she strikes first whenever she is attacked, as long as she can reach the attacker.'},
+  froghunter:  {name: 'Frog Hunter',       icon: '🐸', text: 'Rae deals +2 damage to frogs, and recovers 3 HP each time she defeats one.'},
   nextto:      {name: 'Next to Me',        icon: '🤝', text: 'Rae and any ally standing next to her each deal +1 damage and take 1 less.'},
   verse:       {name: 'Healing Verse',     icon: '📖', text: 'Each time one of Flopsy\'s spells hits, every ally standing next to her recovers 3 HP.'},
   present:     {name: 'Stocking Filler',   icon: '🎁', text: 'Whoever Flopsy mends gets a present: +3 damage in their next fight, attacking or defending.'},

@@ -1022,3 +1022,15 @@ body[data-screen=app] #updbar{display:none}   /* never over the battle map: it c
 .vsmodes .btn{min-height:40px;font-size:13px}
 .vsmodes .btn.on{outline:2px solid var(--brass-hi);color:var(--brass-hi);background:rgba(236,198,115,.12)}
 .vsstar{color:var(--brass-hi);font-size:11px;letter-spacing:-.05em;white-space:nowrap}
+/* Crossover: Rae Rabbit: Frogpocalypse (71-crossover.js) */
+.tbtns .txover{font-size:13px;padding:8px 12px;min-height:38px;color:#cfe8a0;border-color:rgba(160,210,90,.5)}
+.card.xover{max-width:400px;text-align:center;align-items:stretch;background:radial-gradient(circle at 50% 22%,#3b4a24,#1b1a10 70%);outline-color:rgba(160,210,90,.45)}
+.xover .xkick{font-family:var(--stencil);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9fd06a}
+.xover h1{color:#e8f2c8}
+.xover .xart{width:40%;max-width:150px;align-self:center;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.xover .xab{font-size:14px;line-height:1.45;color:#e8dcc0;background:rgba(0,0,0,.28);border-radius:8px;padding:8px 10px;text-align:left}
+.xover .xab b{color:#b9dc7a}
+.xover .xdone{color:#b9e88a;font-size:15px;line-height:1.45}
+.xover input{display:block;width:100%;box-sizing:border-box;font:18px var(--body);text-align:center;color:#f3e7cb;background:rgba(0,0,0,.35);border:1.5px solid rgba(160,210,90,.5);border-radius:8px;padding:10px}
+.xover input.bad{border-color:#e8493b}
+.xover .hint{margin:0}
