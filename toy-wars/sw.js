@@ -5,7 +5,13 @@ self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c =>
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
-  const url = new URL(req.url); if (url.origin !== location.origin || url.pathname.endsWith('version.json')) return;
+  const url = new URL(req.url);
+  // the fonts (Google Fonts): keep a copy too, so the game looks right offline
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com'){
+    e.respondWith(caches.open(CACHE).then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok || r.type === 'opaque') c.put(req, r.clone()); return r; })));
+    return;
+  }
+  if (url.origin !== location.origin || url.pathname.endsWith('version.json')) return;
   // the game's own update check asks for a fresh copy (cache: 'reload'): let it reach the network, not this cache
   if (req.cache === 'reload' || req.cache === 'no-store') return;
   const key = req.mode === 'navigate' ? './' : req;
