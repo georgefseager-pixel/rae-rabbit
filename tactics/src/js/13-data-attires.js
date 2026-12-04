@@ -33,7 +33,7 @@ const ATTIRES = {
   // Crossover with Rae Rabbit: Frogpocalypse (71-crossover.js): unlocked with a code found in that game. Rae keeps her
   // sword (the machete counts as one); a little harder-hitting and quicker, a little less protected. Frog Hunter.
   raeFrogpocalypse: {char: 'rae', outfit: 'frogpocalypse', name: 'Frogpocalypse', mods: {atk: 1, spd: 1, def: -1}, ability: 'froghunter',
-              desc: 'What Rae wears in Rae Rabbit: Frogpocalypse: a patched field coat stained green with swamp slime, a red scarf, a pack with a bedroll and a water bottle, and a machete she fights with as a sword. She has cut her way through a great many frogs in it.'},
+              desc: 'A costume for the crossover with Rae Rabbit: Frogpocalypse: a patched field coat stained green with swamp slime, a red scarf, a pack with a bedroll and a water bottle, and a machete that Rae fights with as a sword.'},
   // Pirates of the Satin Sea (after Chapter Four): Speshul signs on with Ducky's crew. A hook instead of his bow (he still
   // climbs); sturdier and harder-hitting, a little slower. His pulls leave a lit fuse behind (Lit Fuse).
   speshulPowder: {char: 'speshul', outfit: 'powder', name: 'Powder Monkey', cls: 'powdermonkey', mods: {mhp: 2, atk: 2, def: 1, spd: -2}, ability: 'fuse',

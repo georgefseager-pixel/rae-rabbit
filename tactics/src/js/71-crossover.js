@@ -23,7 +23,7 @@ function openCrossover(){
   ov.innerHTML = `<div class="card xover">
     <div class="xkick">Crossover event</div><h1>Frogpocalypse</h1><h2>Toy Wars × ${XOVER.game}</h2>
     ${art ? `<img class="xart" alt="Rae in her Frogpocalypse costume" src="${art}">` : ''}
-    <p>Rae is visiting from ${XOVER.game}, another game about her, in the coat and scarf she wears there. Unlock her <b>Frogpocalypse</b> costume for Toy Wars.</p>
+    <p>${XOVER.game} is another game about Rae. To mark the crossover, Rae has a new costume in Toy Wars: <b>Frogpocalypse</b>, a slime-stained field coat and a machete, dressed for a war against frogs.</p>
     <div class="xab"><b>${ab.icon} ${ab.name}</b>: ${ab.text} She keeps her sword, with +1 Atk, +1 Spd and −1 Def.</div>
     ${done ? `<div class="xdone">✓ Unlocked. Rae can wear it from her card in Army &amp; Armoury (Attire ›), in every save slot on this phone.</div>
       <button class="btn primary" data-xclose type="button">Close</button>`
