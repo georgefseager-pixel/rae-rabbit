@@ -133,8 +133,9 @@ CAMPAIGNS.rae.sides.push({
   deploy: [[4,14],[5,14],[3,13],[6,13],[2,14],[7,14]],
   brief: "Each of the old mine watch-posts holds a shift bell. At the end of each side's turn, every bell that side is standing on rings once. Ring twelve before the frog guards do; if nobody has after fourteen turns, whoever has rung more wins. The bigger your lead, the more Rabbit Chimes.",
   prepNote: "Nobody is unstitched for good, and you can play once a day, all January. The bells are the three posts (fort squares). End your turn standing on them to ring them. The guards will try to take them back.",
-  enemies: () => [E('lily',3,5,2,'bell'), E('blade',3,4,1,'bell'), E('reed',3,6,1,'bell'), E('bruiser',3,2,3,'bell'), E('lily',3,7,3,'bell')],
-  reinforce: () => [{turn: 3, units: [E('blade',3,0,0,'bell'), E('bruiser',3,9,0,'bell')]}, {turn: 6, units: [E('lily',4,4,0,'bell'), E('reed',3,5,0,'bell')]}],
+  // the guards come dressed for their New Year party (the January frog company, troops.newyear)
+  enemies: () => [E('nflance',3,5,2,'bell',{elite: true}), E('nfsword',3,4,1,'bell'), E('nfbow',3,6,1,'bell'), E('nfaxe',3,2,3,'bell'), E('nflance',3,7,3,'bell')],
+  reinforce: () => [{turn: 3, units: [E('nfsword',3,0,0,'bell'), E('nfaxe',3,9,0,'bell')]}, {turn: 6, units: [E('nflance',4,4,0,'bell',{elite: true}), E('nfbow',3,5,0,'bell')]}],
   reward: {res: 200, tokens: 0},
   pre: [
     {card: 'Seasonal Side Story', sub: 'The Shift Bells'},
@@ -142,6 +143,7 @@ CAMPAIGNS.rae.sides.push({
     {who: "narr", text: "At the edge of the felt forest stand the old watch-posts of the mine camp, each with a brass shift bell. For years those bells woke the rabbits in the dark and sent them down the shafts."},
     {who: "sister", text: "I used to hate the sound so much, Rae. I'd hide under the blanket, and it never helped."},
     {who: "willow", text: "Tonight the frog guards will ring them at midnight for their New Year, the way they always have."},
+    {who: "narr", text: "Up at the posts, the guards are already dressed for their party, in sequin jackets and party hats. They have brought their weapons all the same."},
     {who: "rae", text: "Not this year. This year rabbits ring them, twelve times, for twelve years of digging."},
     {who: "willow", text: "Then you'll have to hold the posts. At the end of your turn, each bell you're standing on rings once. The guards can ring them the same way, so they'll be trying to push you off."},
     {who: "sister", text: "First to twelve! And then the new year starts with rabbits ringing it in."},
@@ -207,15 +209,15 @@ GACHA_ARMY.frog.troops.elves = {stars: [1, 2], generic: ['xblade', 'xaxe', 'xpik
 // Raepublic: Willow's Starlight Scholar (attire) and Mr Carrot Cake (a new ★★★, this banner only); the ★ and ★★ are
 // the January company (troops.newyear, 26-data-gacha.js): Republic soldiers in silver (★) and gold (★★) party clothes.
 // Friggliarchy: Tiggle's Life of the Party (attire) and Jiggle Jaggle, Tiggle's uncle (a new ★★★, this banner only);
-// the ★ and ★★ are the Court's own frog soldiers.
+// the ★ and ★★ are the January company (troops.newyear, 26-data-gacha.js): frog soldiers in silver (★) and gold (★★).
 GACHA_ARMY.rae.banners.push({id: 'rae-newyear', name: 'Wishes on the First Star', kind: 'featured', event: 'newyear', currency: 'gifts',
   pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'newyear',
   tease: "A folded paper star tied to a bell-rope, with a wish written inside and then carefully crossed out.",
   blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. Also featuring Mr Carrot Cake, a rabbit who dresses and speaks like a frog lord and has come to the Republic for the New Year to teach it some manners. He is an archer, and an enemy he hits is told off: it deals 2 less damage until the end of its next turn. The ★ and ★★ are Republic soldiers dressed for the New Year: the ★ in silver sequins, the ★★ in gold."});
 GACHA_ARMY.frog.banners.push({id: 'frog-newyear', name: 'The Midnight Ball', kind: 'featured', event: 'newyear', currency: 'gifts',
-  pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
+  pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court', troops: 'newyear',
   tease: "An invitation on thick cream card, edged in gold leaf, to the Lily Court's New Year Ball. The Prince's attendance is required.",
-  blurb: "January only, paid with Frog Chimes from The War Camp Bells. The Lily Court sees the old year out with a ball, and the Prince is expected to dance. This year Tiggle dances until three in the morning. Featuring Life of the Party: Tiggle in sequins and a party hat. Each time he defeats an enemy, the allies around him recover. Also featuring Jiggle Jaggle, Tiggle's uncle, who has come to the war camp because he heard there would be a ball. He is a healer, and enemies leave him alone while they have anyone else to attack. The ★ and ★★ are the Court's own frog soldiers."});
+  blurb: "January only, paid with Frog Chimes from The War Camp Bells. The Lily Court sees the old year out with a ball, and the Prince is expected to dance. This year Tiggle dances until three in the morning. Featuring Life of the Party: Tiggle in sequins and a party hat. Each time he defeats an enemy, the allies around him recover. Also featuring Jiggle Jaggle, Tiggle's uncle, who has come to the war camp because he heard there would be a ball. He is a healer, and enemies leave him alone while they have anyone else to attack. The ★ and ★★ are the Court's own frog soldiers, dressed for the ball: the ★ in silver sequins, the ★★ in gold."});
 // a banner's seasonal look (its event's), or null
 const bannerLook = b => (b?.event && EVENTS[b.event]?.look) || null;
 // what a banner is paid with: {key in the army's gacha state, name, one, seal, tease}

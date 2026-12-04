@@ -30,7 +30,7 @@ BG_Q = 58   # WebP quality for the painted backgrounds (and the loading screen)
 # (was 62) it keeps the single-file game under the 16 MB a claude.ai artifact can hold.
 CHAR_Q = 70
 def embed(f, key, kind):
-    h = hashlib.sha1(f.read_bytes() + f"{key}|{kind}|v5{BG_Q if f.suffix == '.jpg' else CHAR_Q}{'m2' if key.endswith(MASKS) else ''}".encode()).hexdigest()
+    h = hashlib.sha1(f.read_bytes() + f"{key}|{kind}|v5{BG_Q if f.suffix == '.jpg' else CHAR_Q}{'m3' if key.endswith(MASKS) else ''}".encode()).hexdigest()
     c = CACHE / h
     if c.exists(): return c.read_text()
     out = _embed(f, key, kind); c.write_text(out); return out
@@ -41,11 +41,11 @@ def _embed(f, key, kind):
     if f.suffix == ".jpg":   # painted backgrounds: WebP at BG_Q (side by side with 80, the same on a phone; about a third smaller)
         buf = io.BytesIO(); Image.open(f).convert("RGB").save(buf, "WEBP", quality=BG_Q, method=6)
         return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
-    if key.endswith(MASKS):   # lossless WebP, capped at the same size as the art it marks (the game stretches a mask over its
-        # picture, so a mask larger than the embedded picture only costs bytes)
-        im = Image.open(f)
-        if kind == "token" and im.width > SIZES["token"]: im = im.resize((SIZES["token"], round(im.height * SIZES["token"] / im.width)), Image.LANCZOS)
-        elif kind in SIZES and im.height > SIZES[kind]: im = im.resize((round(im.width * SIZES[kind] / im.height), SIZES[kind]), Image.LANCZOS)
+    if key.endswith(MASKS):   # lossless WebP. The game stretches a mask over its picture, so it needn't be as large.
+        # Half that size is enough: a mask's edges fall on the ink outlines, which the recolouring leaves alone anyway.
+        im = Image.open(f); M = {k: v // 2 for k, v in SIZES.items()}
+        if kind == "token" and im.width > M["token"]: im = im.resize((M["token"], round(im.height * M["token"] / im.width)), Image.LANCZOS)
+        elif kind in M and im.height > M[kind]: im = im.resize((round(im.width * M[kind] / im.height), M[kind]), Image.LANCZOS)
         buf = io.BytesIO(); im.save(buf, "WEBP", lossless=True, method=6)
         return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
     im = Image.open(f).convert("RGBA")

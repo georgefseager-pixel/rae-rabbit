@@ -60,7 +60,8 @@ const SPECIES_ART = {bun: {base: 'miner', palette: () => FURS}, frog: {base: 'gr
                      fish: {base: 'fish', palette: () => FISH_COLOURS},     // the pirate crew (art/fish-*.png)
                      shark: {base: 'shark', palette: () => SHARK_COLOURS},   // ★★ pirates and named pirates (art/shark-*.png)
                      glad: {base: 'glad', palette: () => SKINS},   // the tournament's gladiator frogs (art/glad-*.png)
-                     gala: {base: 'gala', palette: () => FURS}};   // January: Republic soldiers in party clothes (art/gala-*.png)   // the tournament's gladiator frogs (art/glad-*.png)   // ★★ pirates and named pirates (art/shark-*.png)   // the pirate crew (art/fish-*.png)   // Monkeyland soldiers (art/mk-*.png)       // festive frog scouts in elf green (art/elf-*.png)
+                     gala: {base: 'gala', palette: () => FURS},
+                     ball: {base: 'ball', palette: () => SKINS}};   // January: frog soldiers dressed for the ball (art/ball-*.png)   // January: Republic soldiers in party clothes (art/gala-*.png)   // the tournament's gladiator frogs (art/glad-*.png)   // ★★ pirates and named pirates (art/shark-*.png)   // the pirate crew (art/fish-*.png)   // Monkeyland soldiers (art/mk-*.png)       // festive frog scouts in elf green (art/elf-*.png)
 function speciesOf(ent){ const L = LOOKS[ent.look]; return SPECIES_ART[L?.art || L?.sp] || null; }
 function furOf(ent){
   const sp = speciesOf(ent); if (!sp) return null;
@@ -131,13 +132,15 @@ function artResolve(ent, kind){
     if (ART[base + pose + col]?.[kind]) return base + pose + col;
     if (ART[base + col]?.[kind]) return base + col;
   }
-  if (sp.base === 'gala'){
+  if (sp.base === 'gala' || sp.base === 'ball'){
     // January's party rabbits: one portrait and map icon, and a battle pose for each weapon (art/gala<weapon>-battle.png;
     // swords use gala-battle.png). ★ wear silver sequins, ★★ (elite) gold: art/galaelite*-*.png. Fur from art/gala*skin-*.png.
     const e = (ent.stars ?? ent.rec?.stars) === 2 ? 'elite' : '';
     const pose = kind === 'battle' && {axe: 'axe', lance: 'lance', bow: 'bow', tome: 'book', staff: 'staff'}[ent.w || CLASSES[cls]?.w] || '';
-    if (ART['gala' + e + pose + fur]?.[kind]) return 'gala' + e + pose + fur;
-    if (ART['gala' + e + fur]?.[kind]) return 'gala' + e + fur;
+    // (the frogs dressed for the ball, ball*, work the same way, with frog skin colours)
+    const T = sp.base;
+    if (ART[T + e + pose + fur]?.[kind]) return T + e + pose + fur;
+    if (ART[T + e + fur]?.[kind]) return T + e + fur;
   }
   if (sp.base === 'glad'){
     // the gladiator frogs: one portrait and map icon, and a battle pose for each weapon (art/glad<weapon>-battle.png; swords use glad-battle.png)
@@ -328,6 +331,8 @@ async function buildFurVariants(){
     for (const base of ['', 'axe', 'lance', 'bow', 'book', 'staff', 'hook'].flatMap(p => ['glad' + p, 'gladelite' + p])) await buildVariants(base, SKINS, skinWeight(base));
     // January's party rabbits: rabbit fur colours, from art/gala*skin-<kind>.png (the gold suits are as warm as the fur, so a mask)
     for (const base of ['', 'axe', 'lance', 'bow', 'book', 'staff'].flatMap(p => ['gala' + p, 'galaelite' + p])) await buildVariants(base, FURS, skinWeight(base));
+    // and the frogs dressed for the ball: frog skin colours, from art/ball*skin-<kind>.png
+    for (const base of ['', 'axe', 'lance', 'bow', 'book', 'staff'].flatMap(p => ['ball' + p, 'ballelite' + p])) await buildVariants(base, SKINS, skinWeight(base));
     if (typeof tokenCache !== 'undefined') tokenCache.clear();
     if (typeof dexRefresh === 'function') dexRefresh(); })();   // the Collection, if open, now has every soldier's colours
 }

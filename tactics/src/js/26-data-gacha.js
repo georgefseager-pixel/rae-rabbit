@@ -79,6 +79,11 @@ const GACHA_ARMY = {
     rares: ['rhubarb', 'executioner'],
     // Fraggle Friggle's Black Guard: the ★ and ★★ soldiers on Fraggle Jr.'s banner (★★ wear the closed helm)
     troops: {
+      // January (New Year banner): the Court's frog soldiers dressed for the ball, ★ in silver, ★★ in gold
+      newyear: {stars: [1, 2], generic: ['nfsword', 'nfaxe', 'nflance', 'nfbow', 'nftome', 'nfstaff'],
+        // the twelve ★ (silver) take the first twelve names, the six ★★ (gold) the last six
+        names: ['Duckweed', 'Bladderwort', 'Frogbit', 'Pondweed', 'Hornwort', 'Milfoil', 'Starwort', 'Quillwort', 'Mudwort', 'Waterwort', 'Bulrush', 'Watercress',
+                'Kingcup', 'Goldenclub', 'Celandine', 'Spearwort', 'Toadflax', 'Loosestrife']},
       // the monkeys who stayed with the Governess (Chapter Three): ★ in bronze, ★★ in the gilded elite armour
       monkeys: {stars: [1, 2], generic: ['mkacro', 'mkguard', 'mkbrute', 'mkthrow', 'mkchant'],
         names: ['Acacia', 'Baobab', 'Cypress', 'Kapok', 'Mahogany', 'Teak', 'Sandalwood', 'Ebony', 'Rosewood', 'Wisteria',

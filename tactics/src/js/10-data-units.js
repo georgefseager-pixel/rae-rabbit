@@ -80,6 +80,13 @@ const CLASSES = {
   nybow:     {name: 'Stargazer',      w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Shooting-Star Bow', base: {mhp:18,atk:10,def:4, spd:6,skl:8,mov:5}, g: {mhp:60,atk:45,def:25,spd:40,skl:55}},
   nytome:    {name: 'Toastmaster',    w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'Book of Toasts',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
   nystaff:   {name: 'Well-Wisher',    w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Wishing Wand',      base: {mhp:16,atk:4, def:2, spd:6,skl:5,mov:5}, g: {mhp:50,atk:45,def:20,spd:50,skl:40}},
+  // January (New Year): the Court's frog soldiers dressed for the ball, ★ in silver sequins, ★★ in gold (art/ball*-*.png)
+  nfsword:   {name: 'Cavalier',       w: 'sword', rng: [1,1], mt: 'foot',    wname: 'Ballroom Rapier',   base: {mhp:19,atk:11,def:4, spd:9,skl:8,mov:6}, g: {mhp:60,atk:40,def:25,spd:55,skl:55}},
+  nfaxe:     {name: 'Ballroom Guard', w: 'axe',   rng: [1,1], mt: 'foot',    wname: 'Gilded Axe',        base: {mhp:20,atk:11,def:3, spd:4,skl:3,mov:5}, g: {mhp:80,atk:50,def:20,spd:30,skl:30}},
+  nflance:   {name: 'Torchbearer',    w: 'lance', rng: [1,1], mt: 'foot',    wname: 'Torch Pike',        base: {mhp:19,atk:10,def:5, spd:4,skl:4,mov:5}, g: {mhp:70,atk:40,def:40,spd:25,skl:35}},
+  nfbow:     {name: 'Rocketeer',      w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Rocket Bow',        base: {mhp:17,atk:10,def:3, spd:5,skl:6,mov:5}, g: {mhp:55,atk:45,def:20,spd:40,skl:50}},
+  nftome:    {name: 'Herald',         w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'The Guest List',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
+  nfstaff:   {name: 'Chaperone',      w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Chaperone\'s Cane', base: {mhp:16,atk:5, def:2, spd:5,skl:5,mov:5}, g: {mhp:50,atk:45,def:20,spd:40,skl:40}},
   gentleman: {name: 'Gentlerabbit',   w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Carrot Longbow',    base: {mhp:20,atk:10,def:5, spd:5,skl:9,mov:5}, g: {mhp:70,atk:45,def:30,spd:30,skl:55}},   // Mr Carrot Cake (New Year banner): a sturdy archer
   reveller:  {name: 'Reveller',       w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Party Sceptre',     base: {mhp:22,atk:6, def:4, spd:3,skl:6,mov:4}, g: {mhp:75,atk:45,def:30,spd:20,skl:40}},   // Jiggle Jaggle (New Year banner): a sturdy, slow healer
   // Monkeyland (Chapter Three). mt 'climb': monkeys go through trees and flowers (F) as if it were open ground.
@@ -146,6 +153,7 @@ const LOOKS = {
   soldier:   {sp:'bun', art:'troop', ears:'lop', fur:'#c8a27a', light:'#e2c4a0', dark:'#8a6a4a', scarf:'#2c3559', gear:'none'},
   // art: 'black' draws them with Fraggle's Black Guard art (recoloured to their skin)
   // art: 'elf' draws them as the December frog scouts in elf green (recoloured to their skin; ★★ in Santa red)
+  froggala:  {sp:'frog', art:'ball', skin:'#8cb860', light:'#a9d07c', dark:'#4a6a2c', belly:'#d6e8a8', gear:'none'},   // January: dressed for the ball (art/ball*-*.png)
   courier:   {sp:'frog', art:'elf', skin:'#a8b85a', light:'#c6d47e', dark:'#56622a', belly:'#e4ecb0', gear:'none'},
   blackguard: {sp:'frog', art:'black', skin:'#8fae3c', light:'#b0cc62', dark:'#4a5e1a', belly:'#d6e49a', gear:'kettle'},
   // Rabbits
@@ -211,6 +219,7 @@ const LOOKS = {
 };
 const CLASS_LOOK = {
   mkacro:'monkey', mkguard:'monkey', mkbrute:'monkey', mkthrow:'monkey', mkchant:'monkey', governess:'aurora', heir:'speshul', guardcapt:'cornelius', priestess:'chansey', militia:'rae', sorcerer:'sister', champion:'tiggle', powdermonkey:'speshul',
+  nfsword:'froggala', nfaxe:'froggala', nflance:'froggala', nfbow:'froggala', nftome:'froggala', nfstaff:'froggala',
   nysword:'soldierny', nyaxe:'soldierny', nylance:'soldierny', nybow:'soldierny', nytome:'soldierny', nystaff:'soldierny',
   xfencer:'soldierxm', xfighter:'soldierxm', xlancer:'soldierxm', xarcher:'soldierxm', xadept:'soldierxm',
   rfencer:'soldier', rfighter:'soldier', rlancer:'soldier', rarcher:'soldier', radept:'soldier',
