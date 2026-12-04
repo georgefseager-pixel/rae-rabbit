@@ -41,10 +41,10 @@ const EVENTS = {
       {who: "narr", text: "Hold the old bell posts and ring twelve chimes before the frogs do. The bigger your lead at the end, the more Rabbit Chimes you earn."},
       {who: "narr", text: "Spend them on the New Year recruiting banner, Wishes on the First Star, before January is out."},
     ], frog: [
-      {who: "narr", text: "The year is turning, and the soldiers in Tiggle's war camp want a New Year's contest. The celebrations last all January."},
-      {who: "biggle", text: "It's an old Lily Court custom, little brother. Two teams and four bells, and the first team to ring twelve wins. The losers polish everyone's boots."},
+      {who: "narr", text: "The year is turning, and Tiggle's war camp is getting ready to see it in. The celebrations last all January."},
+      {who: "biggle", text: "The camp rings four bells at midnight, little brother. It's an old Lily Court custom. This year the lookouts say there are rabbits in the woods who mean to ring them first."},
       {who: "narr", text: "A seasonal side story is open on the Side Stories tab: The War Camp Bells. You can play it once a day, all January."},
-      {who: "narr", text: "Hold the bells and ring twelve chimes before Biggle's team does. The bigger your lead at the end, the more Frog Chimes you earn."},
+      {who: "narr", text: "Hold the bells and ring twelve chimes before the rabbits do. The bigger your lead at the end, the more Frog Chimes you earn."},
       {who: "narr", text: "Spend them on the New Year recruiting banner, The Midnight Ball, before January is out."},
     ]},
   },
@@ -153,31 +153,35 @@ CAMPAIGNS.rae.sides.push({
     {who: "willow", text: "Let's ring them again next year, and the year after. I'd like this to be a Raepublic custom."},
   ],
 });
+// The party rabbits (troops.newyear) run off when beaten: they came to ring the bells, not to fight a war.
+const PARTY = (cls, x, y, extra = {}) => E(cls, 3, x, y, 'bell', {flees: true, fleeWord: 'Runs off', ...extra});
 CAMPAIGNS.frog.sides.push({
-  id: 'NY-F', title: 'The War Camp Bells', event: 'newyear', map: 'campBells', enemyFaction: 'frog', spar: true, ban: ['biggle'], enemyLine: 'BIGGLE\'S TEAM RUNS FOR THE BELLS',
+  id: 'NY-F', title: 'The War Camp Bells', event: 'newyear', map: 'campBells', enemyFaction: 'rae', enemyLine: 'THE RABBITS RUN FOR THE BELLS',
   objective: {type: 'bells', n: 12, turns: 14}, maxDeploy: 6, enemyMods: {},
   deploy: [[4,14],[5,14],[3,13],[6,13],[2,14],[7,14]],
-  brief: "Tiggle's team against Biggle's, with four bells hung from the tent poles. At the end of each side's turn, every bell that side is standing on rings once. Ring twelve first; if nobody has after fourteen turns, whoever has rung more wins. The bigger your lead, the more Frog Chimes.",
-  prepNote: "A friendly contest: nobody is unstitched for good, and you can play once a day, all January. Biggle plays for the other team. End your turn standing on the bells (fort squares) to ring them.",
-  enemies: () => [E('courtknight',3,4,2,'bell',{key: 'biggle', name: 'Biggle Baggle', look: 'biggle', flees: true}), E('blade',3,2,3,'bell'), E('blade',3,7,3,'bell'),
-                  E('lily',3,3,1,'bell'), E('reed',3,6,1,'bell'), E('bruiser',3,5,4,'bell')],
-  reinforce: () => [{turn: 4, units: [E('blade',3,0,0,'bell'), E('bruiser',3,9,0,'bell')]}],
+  brief: "A band of Raepublic rabbits in party clothes has come to ring the war camp's four bells before the frogs can. At the end of each side's turn, every bell that side is standing on rings once. Ring twelve first; if nobody has after fourteen turns, whoever has rung more wins. The bigger your lead, the more Frog Chimes.",
+  prepNote: "Nobody is unstitched for good, and you can play once a day, all January. The rabbits run off when they're beaten. End your turn standing on the bells (fort squares) to ring them.",
+  enemies: () => [PARTY('nysword',4,2,{elite: true}), PARTY('nyaxe',2,3), PARTY('nylance',7,3),
+                  PARTY('nybow',3,1), PARTY('nytome',6,1), PARTY('nystaff',5,4)],
+  reinforce: () => [{turn: 4, units: [PARTY('nyaxe',0,0,{elite: true}), PARTY('nysword',9,0)]}],
   reward: {res: 200, tokens: 0},
   pre: [
     {card: 'Seasonal Side Story', sub: 'The War Camp Bells'},
     {scene: 'warcamp', place: 'The War Camp · New Year\'s Eve'},
-    {who: "narr", text: "New Year's Eve in the war camp. The soldiers have hung four bells from the tent poles, and the whole camp has come out to watch."},
-    {who: "biggle", text: "Lily Court rules, little brother. My team against yours. At the end of a team's turn, each bell it's standing on rings once. First to twelve wins."},
-    {who: "tiggle", text: "And if I lose?"},
-    {who: "biggle", text: "Then you polish every boot in the camp, starting with mine."},
-    {who: "tiggle", text: "Agreed. But nobody gets hurt. It's New Year."},
-    {who: "biggle", text: "Padded weapons, then. I'm still not going to let you win."},
+    {who: "narr", text: "New Year's Eve in the war camp. The soldiers have hung four bells from the tent poles, ready to ring in the year at midnight."},
+    {who: "biggle", text: "Little brother, the lookouts have seen rabbits coming through the trees. A whole band of them, in sequins and party hats."},
+    {who: "tiggle", text: "Party hats? What would rabbits want with a war camp?"},
+    {who: "biggle", text: "Our bells. The rebels have taken to ringing bells at New Year, and this lot want to ring ours before we can. They'll tell the whole forest about it afterwards."},
+    {who: "tiggle", text: "Then we hold the bells. At the end of each side's turn, every bell it's standing on rings once, and the first side to twelve has rung in the year."},
+    {who: "biggle", text: "One more thing. They've come for a joke, not a battle. Chase them off, but nobody gets unstitched tonight."},
+    {who: "tiggle", text: "Agreed. It's New Year."},
   ],
   post: [
-    {who: "narr", text: "The twelfth bell rings out, and the whole camp cheers, both teams together."},
-    {who: "biggle", text: "Well played, little brother. You held the bells better than I did."},
-    {who: "tiggle", text: "Happy New Year, Biggle."},
-    {who: "biggle", text: "Happy New Year. My team will polish the camp's boots, and I'll do yours myself. Go and enjoy the party."},
+    {who: "narr", text: "The twelfth bell rings out over the camp. The last of the rabbits run back into the trees, still singing."},
+    {who: "tiggle", text: "They weren't frightened of us at all, Biggle."},
+    {who: "biggle", text: "No. A year ago no rabbit would have come within a mile of a frog camp. Now they come over the hill in party hats to steal our bells."},
+    {who: "tiggle", text: "I think I'm glad they weren't frightened. Happy New Year, Biggle."},
+    {who: "biggle", text: "Happy New Year, little brother. Go and enjoy the party."},
   ],
 });
 for (const ck of ['rae', 'frog']) for (const s of CAMPAIGNS[ck].sides) if (s.event){
@@ -201,13 +205,13 @@ GACHA_ARMY.frog.troops.elves = {stars: [1, 2], generic: ['xblade', 'xaxe', 'xpik
   names: ['Jingle', 'Tinsel', 'Sprout', 'Holly', 'Pudding', 'Bauble', 'Sleet', 'Cracker', 'Nutmeg', 'Figgy', 'Wassail', 'Snowdrop', 'Mince', 'Clove', 'Ivy']};
 // ---------- January banner (paid with Chimes) ----------
 // Raepublic: Willow's Starlight Scholar (attire) and Mr Carrot Cake (a new ★★★, this banner only); the ★ and ★★ are
-// Republic soldiers.
+// the January company (troops.newyear, 26-data-gacha.js): Republic soldiers in silver (★) and gold (★★) party clothes.
 // Friggliarchy: Tiggle's Life of the Party (attire) and Jiggle Jaggle, Tiggle's uncle (a new ★★★, this banner only);
 // the ★ and ★★ are the Court's own frog soldiers.
 GACHA_ARMY.rae.banners.push({id: 'rae-newyear', name: 'Wishes on the First Star', kind: 'featured', event: 'newyear', currency: 'gifts',
-  pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
+  pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'newyear',
   tease: "A folded paper star tied to a bell-rope, with a wish written inside and then carefully crossed out.",
-  blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. Also featuring Mr Carrot Cake, a rabbit who dresses and speaks like a frog lord and has come to the Republic for the New Year to teach it some manners. He is an archer, and an enemy he hits is told off: it deals 2 less damage until the end of its next turn. The ★ and ★★ are Republic soldiers."});
+  blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. Also featuring Mr Carrot Cake, a rabbit who dresses and speaks like a frog lord and has come to the Republic for the New Year to teach it some manners. He is an archer, and an enemy he hits is told off: it deals 2 less damage until the end of its next turn. The ★ and ★★ are Republic soldiers dressed for the New Year: the ★ in silver sequins, the ★★ in gold."});
 GACHA_ARMY.frog.banners.push({id: 'frog-newyear', name: 'The Midnight Ball', kind: 'featured', event: 'newyear', currency: 'gifts',
   pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
   tease: "An invitation on thick cream card, edged in gold leaf, to the Lily Court's New Year Ball. The Prince's attendance is required.",

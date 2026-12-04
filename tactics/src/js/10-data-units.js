@@ -73,6 +73,13 @@ const CLASSES = {
   xscribe:   {name: 'Carol Scribe',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'Book of Carols',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
   courier:   {name: 'Gift Courier',   w: 'sword', rng: [1,1], mt: 'foot',    wname: 'Candy Cane',        base: {mhp:17,atk:5, def:3, spd:9,skl:5,mov:4}, g: {mhp:40,atk:20,def:20,spd:30,skl:20}},   // December event: carries presents, runs for the road
   giftgiver: {name: 'Gift-Bringer',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'The Naughty List',  base: {mhp:20,atk:11,def:4, spd:6,skl:9,mov:5}, g: {mhp:60,atk:50,def:25,spd:35,skl:55}},   // Chriggle Chraggle (December banner)
+  // January (New Year): Republic soldiers in their party best, ★ in silver sequins, ★★ in gold (art/gala*-*.png)
+  nysword:   {name: 'Gallant',        w: 'sword', rng: [1,1], mt: 'foot',    wname: 'Party Sabre',       base: {mhp:19,atk:10,def:5, spd:8,skl:8,mov:5}, g: {mhp:65,atk:40,def:30,spd:55,skl:50}},
+  nyaxe:     {name: 'Bellringer',     w: 'axe',   rng: [1,1], mt: 'foot',    wname: 'Clapper Axe',       base: {mhp:23,atk:12,def:5, spd:5,skl:4,mov:5}, g: {mhp:80,atk:50,def:30,spd:30,skl:35}},
+  nylance:   {name: 'Lamplighter',    w: 'lance', rng: [1,1], mt: 'foot',    wname: 'Lantern Pole',      base: {mhp:21,atk:10,def:7, spd:5,skl:6,mov:5}, g: {mhp:75,atk:40,def:45,spd:30,skl:40}},
+  nybow:     {name: 'Stargazer',      w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Shooting-Star Bow', base: {mhp:18,atk:10,def:4, spd:6,skl:8,mov:5}, g: {mhp:60,atk:45,def:25,spd:40,skl:55}},
+  nytome:    {name: 'Toastmaster',    w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'Book of Toasts',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
+  nystaff:   {name: 'Well-Wisher',    w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Wishing Wand',      base: {mhp:16,atk:4, def:2, spd:6,skl:5,mov:5}, g: {mhp:50,atk:45,def:20,spd:50,skl:40}},
   gentleman: {name: 'Gentlerabbit',   w: 'bow',   rng: [2,2], mt: 'foot',    wname: 'Carrot Longbow',    base: {mhp:20,atk:10,def:5, spd:5,skl:9,mov:5}, g: {mhp:70,atk:45,def:30,spd:30,skl:55}},   // Mr Carrot Cake (New Year banner): a sturdy archer
   reveller:  {name: 'Reveller',       w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Party Sceptre',     base: {mhp:22,atk:6, def:4, spd:3,skl:6,mov:4}, g: {mhp:75,atk:45,def:30,spd:20,skl:40}},   // Jiggle Jaggle (New Year banner): a sturdy, slow healer
   // Monkeyland (Chapter Three). mt 'climb': monkeys go through trees and flowers (F) as if it were open ground.
@@ -135,6 +142,7 @@ const WEAPON_TIERS = [
 const LOOKS = {
   // art: 'troop' draws them with the Republic soldier art (recoloured to their fur) instead of the mine-rabbit art
   soldierxm: {sp:'bun', art:'troopxm', ears:'lop', fur:'#c8a27a', light:'#e2c4a0', dark:'#8a6a4a', scarf:'#2e7a3c', gear:'none'},   // December: festive colours
+  soldierny: {sp:'bun', art:'gala', ears:'lop', fur:'#c8a27a', light:'#e2c4a0', dark:'#8a6a4a', scarf:'#b8b8c0', gear:'none'},   // January: party clothes (art/gala*-*.png)
   soldier:   {sp:'bun', art:'troop', ears:'lop', fur:'#c8a27a', light:'#e2c4a0', dark:'#8a6a4a', scarf:'#2c3559', gear:'none'},
   // art: 'black' draws them with Fraggle's Black Guard art (recoloured to their skin)
   // art: 'elf' draws them as the December frog scouts in elf green (recoloured to their skin; ★★ in Santa red)
@@ -203,6 +211,7 @@ const LOOKS = {
 };
 const CLASS_LOOK = {
   mkacro:'monkey', mkguard:'monkey', mkbrute:'monkey', mkthrow:'monkey', mkchant:'monkey', governess:'aurora', heir:'speshul', guardcapt:'cornelius', priestess:'chansey', militia:'rae', sorcerer:'sister', champion:'tiggle', powdermonkey:'speshul',
+  nysword:'soldierny', nyaxe:'soldierny', nylance:'soldierny', nybow:'soldierny', nytome:'soldierny', nystaff:'soldierny',
   xfencer:'soldierxm', xfighter:'soldierxm', xlancer:'soldierxm', xarcher:'soldierxm', xadept:'soldierxm',
   rfencer:'soldier', rfighter:'soldier', rlancer:'soldier', rarcher:'soldier', radept:'soldier',
   captain:'worker', digger:'workerBig', hauler:'worker', pebbler:'workerLop', runner:'worker', patcher:'workerMend', quarter:'workerLop',

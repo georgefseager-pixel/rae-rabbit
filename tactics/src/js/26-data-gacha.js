@@ -50,6 +50,11 @@ const GACHA_ARMY = {
         // the fourteen ★ fish take the first fourteen names, the seven ★★ sharks the last seven
         names: ['Mackerel', 'Haddock', 'Pollock', 'Kipper', 'Sprat', 'Herring', 'Bream', 'Gurnard', 'Pilchard', 'Turbot', 'Halibut', 'Brill', 'Snapper', 'Grouper',
                 'Thresher', 'Blacktip', 'Whitetip', 'Wobbegong', 'Dogfish', 'Angelshark', 'Hammerjaw']},
+      // January (New Year banner): Republic soldiers in their party best, ★ in silver, ★★ in gold
+      newyear: {stars: [1, 2], generic: ['nysword', 'nyaxe', 'nylance', 'nybow', 'nytome', 'nystaff'],
+        // the twelve ★ (silver) take the first twelve names, the six ★★ (gold) the last six
+        names: ['Silverweed', 'Moonwort', 'Sage', 'Lavender', 'Edelweiss', 'Catmint', 'Mullein', 'Feverfew', 'Yarrow', 'Rosemary', 'Thyme', 'Silverbell',
+                'Goldcrest', 'Marigold', 'Goldenrod', 'Buttercup', 'Saffron', 'Honeysuckle']},
       republic: {stars: [1, 2], generic: ['rfencer', 'rfighter', 'rlancer', 'rarcher', 'radept'],
       // the ten ★ soldiers take the first ten names, the five ★★ veterans the last five
       names: ['Clover', 'Bramble', 'Thistle', 'Hazel', 'Sorrel', 'Juniper', 'Fennel', 'Rowan', 'Briar', 'Tansy',

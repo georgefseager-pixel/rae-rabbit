@@ -25,9 +25,12 @@ SIZES = {"portrait": 720, "battle": 512, "token": 256}   # max height (token: wi
 import hashlib
 CACHE = ROOT / "tools" / ".artcache"   # encoded images, by source file contents (slow WebP effort, so only redone when art changes)
 CACHE.mkdir(exist_ok=True)
-BG_Q = 62   # WebP quality for the painted backgrounds (and the loading screen)
+BG_Q = 58   # WebP quality for the painted backgrounds (and the loading screen)
+# WebP quality for character art. 70 looks the same as 75 on a phone and is about a twentieth smaller; together with BG_Q 58
+# (was 62) it keeps the single-file game under the 16 MB a claude.ai artifact can hold.
+CHAR_Q = 70
 def embed(f, key, kind):
-    h = hashlib.sha1(f.read_bytes() + f"{key}|{kind}|v5{BG_Q if f.suffix == '.jpg' else ''}".encode()).hexdigest()
+    h = hashlib.sha1(f.read_bytes() + f"{key}|{kind}|v5{BG_Q if f.suffix == '.jpg' else CHAR_Q}{'m2' if key.endswith(MASKS) else ''}".encode()).hexdigest()
     c = CACHE / h
     if c.exists(): return c.read_text()
     out = _embed(f, key, kind); c.write_text(out); return out
@@ -38,8 +41,12 @@ def _embed(f, key, kind):
     if f.suffix == ".jpg":   # painted backgrounds: WebP at BG_Q (side by side with 80, the same on a phone; about a third smaller)
         buf = io.BytesIO(); Image.open(f).convert("RGB").save(buf, "WEBP", quality=BG_Q, method=6)
         return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
-    if key.endswith(MASKS):   # lossless WebP: exactly the same pixels as the PNG, about half the size
-        buf = io.BytesIO(); Image.open(f).save(buf, "WEBP", lossless=True, method=6)
+    if key.endswith(MASKS):   # lossless WebP, capped at the same size as the art it marks (the game stretches a mask over its
+        # picture, so a mask larger than the embedded picture only costs bytes)
+        im = Image.open(f)
+        if kind == "token" and im.width > SIZES["token"]: im = im.resize((SIZES["token"], round(im.height * SIZES["token"] / im.width)), Image.LANCZOS)
+        elif kind in SIZES and im.height > SIZES[kind]: im = im.resize((round(im.width * SIZES[kind] / im.height), SIZES[kind]), Image.LANCZOS)
+        buf = io.BytesIO(); im.save(buf, "WEBP", lossless=True, method=6)
         return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
     im = Image.open(f).convert("RGBA")
     if kind == "token" and im.width > SIZES["token"]:
@@ -50,7 +57,7 @@ def _embed(f, key, kind):
     a = im.getchannel("A"); im = im.filter(ImageFilter.GaussianBlur(.5)); im.putalpha(a)
     # method 6: same quality, smaller file. alpha_quality 60: the transparent edges compress too (lossless edges were
     # about a fifth of every character image; at 60 they look the same, even zoomed in)
-    buf = io.BytesIO(); im.save(buf, "WEBP", quality=75, alpha_quality=60, method=6)
+    buf = io.BytesIO(); im.save(buf, "WEBP", quality=CHAR_Q, alpha_quality=60, method=6)
     return "data:image/webp;base64," + base64.b64encode(buf.getvalue()).decode()
 
 for f in sorted([*(ROOT / "art").glob("*.png"), *(ROOT / "art").glob("*.jpg")]):
