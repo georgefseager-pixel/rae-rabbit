@@ -975,6 +975,7 @@ async function aiAct(e){
       if (Dx.can) score -= Dx.dmg*Dx.hit/100*(Dx.dbl ? 2 : 1)*.4;
       score += ter(pos.x, pos.y).def*1.5 + (p.lord ? 2 : 0) + (p.vip ? 3 : 0) - map.get(dk).d*.05;
       if (hasAb(p, 'bait')) score += 1000;
+      if (hasAb(p, 'partyguest')) score -= 500;   // Just Here for the Party (Jiggle): only if nobody else can be reached
       if (p.courier) score += 25;   // the December thieves go for the presents   // Bait, By Choice: anyone who can reach Patch goes for him
       if (!best || score > best.score) best = {score, dk, p};
     }

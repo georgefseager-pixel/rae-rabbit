@@ -73,6 +73,7 @@ const CLASSES = {
   xscribe:   {name: 'Carol Scribe',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'Book of Carols',    base: {mhp:16,atk:10,def:2, spd:6,skl:7,mov:5}, g: {mhp:45,atk:50,def:10,spd:40,skl:50}},
   courier:   {name: 'Gift Courier',   w: 'sword', rng: [1,1], mt: 'foot',    wname: 'Candy Cane',        base: {mhp:17,atk:5, def:3, spd:9,skl:5,mov:4}, g: {mhp:40,atk:20,def:20,spd:30,skl:20}},   // December event: carries presents, runs for the road
   giftgiver: {name: 'Gift-Bringer',   w: 'tome',  rng: [1,2], mt: 'foot',    wname: 'The Naughty List',  base: {mhp:20,atk:11,def:4, spd:6,skl:9,mov:5}, g: {mhp:60,atk:50,def:25,spd:35,skl:55}},   // Chriggle Chraggle (December banner)
+  reveller:  {name: 'Reveller',       w: 'staff', rng: [1,1], mt: 'foot',    wname: 'Party Sceptre',     base: {mhp:22,atk:6, def:4, spd:3,skl:6,mov:4}, g: {mhp:75,atk:45,def:30,spd:20,skl:40}},   // Jiggle Jaggle (New Year banner): a sturdy, slow healer
   // Monkeyland (Chapter Three). mt 'climb': monkeys go through trees and flowers (F) as if it were open ground.
   mkacro:    {name: 'Acrobat',        w: 'sword', rng: [1,1], mt: 'climb',   wname: 'Petal Sabre',       base: {mhp:18,atk:10,def:3, spd:10,skl:9,mov:6}, g: {mhp:55,atk:40,def:20,spd:60,skl:55}},
   mkguard:   {name: 'Vine Guard',     w: 'lance', rng: [1,1], mt: 'foot',    wname: 'Vine Spear',        base: {mhp:21,atk:10,def:7, spd:5,skl:6,mov:5}, g: {mhp:75,atk:40,def:45,spd:30,skl:40}},
@@ -184,6 +185,7 @@ const LOOKS = {
   ducky:     {sp:'shark', hammer:true, skin:'#8a96a2', light:'#b4c0ca', dark:'#46525e', belly:'#f2f4f6', gear:'tricorn', big:true},   // Ducky, a hammerhead
   // Placeholders (art:'none' draws the felt plush, not the generic soldier art) until their art arrives
   ilc:       {sp:'frog', skin:'#9cbc5a', light:'#bcd87e', dark:'#4e6628', belly:'#e4eeb8', gear:'none', small:true},   // art/ilc-*.png
+  jiggle:    {sp:'frog', skin:'#9cbc6a', light:'#bcd88e', dark:'#4e6a32', belly:'#e8d08a', gear:'crown', big:true},   // art/jiggle-*.png
   chriggle:  {sp:'frog', skin:'#2f7a68', light:'#55a08c', dark:'#16443a', belly:'#f2ead8', gear:'crown', big:true},   // art/chriggle-*.png
   froggle:   {sp:'frog', skin:'#6f9a52', light:'#93bc74', dark:'#38552a', belly:'#dfe8c0', gear:'bandana', band:'#b5302a'},
   fraggle:   {sp:'frog', skin:'#26262c', light:'#4a4a54', dark:'#0b0b0e', belly:'#5c5c66', gear:'circlet', eye:'#c41e2a', big:true},
@@ -202,7 +204,7 @@ const CLASS_LOOK = {
   xfencer:'soldierxm', xfighter:'soldierxm', xlancer:'soldierxm', xarcher:'soldierxm', xadept:'soldierxm',
   rfencer:'soldier', rfighter:'soldier', rlancer:'soldier', rarcher:'soldier', radept:'soldier',
   captain:'worker', digger:'workerBig', hauler:'worker', pebbler:'workerLop', runner:'worker', patcher:'workerMend', quarter:'workerLop',
-  lily:'guard', bruiser:'bruiser', reed:'reed', blade:'duelist', toadknight:'toadknight', croaker:'croaker', headsman:'headsman', overseer:'rhubarb', marshlord:'fraggle', tribune:'froggle', courtknight:'biggle', roseknight:'biggle', gingerknight:'biggle', courier:'courier', giftgiver:'chriggle', runaway:'ilc', xblade:'courier', xaxe:'courier', xpike:'courier', xbow:'courier', xscribe:'courier',
+  lily:'guard', bruiser:'bruiser', reed:'reed', blade:'duelist', toadknight:'toadknight', croaker:'croaker', headsman:'headsman', overseer:'rhubarb', marshlord:'fraggle', tribune:'froggle', courtknight:'biggle', roseknight:'biggle', gingerknight:'biggle', courier:'courier', giftgiver:'chriggle', reveller:'jiggle', runaway:'ilc', xblade:'courier', xaxe:'courier', xpike:'courier', xbow:'courier', xscribe:'courier',
   gblade:'blackguard', gaxe:'blackguard', gpike:'blackguard', gscribe:'blackguard', gchaplain:'blackguard',
   gladblade:'gladiator', gladspear:'gladiator', gladaxe:'gladiator', gladbow:'gladiator', gladscribe:'gladiator', gladmedic:'gladiator', gladhook:'gladiator',
   lilyknight:'toadknight', jouster:'tilly', heiress:'princess', pcutlass:'pirate', pboarder:'pirateBig', pharpoon:'pirate', pgunner:'pirate', pshanty:'pirate', psawbones:'pirate', phook:'pirate', shipsurgeon:'tandy', sharkcapt:'ducky',
@@ -256,6 +258,9 @@ const CHARACTERS = {
   chriggle:    {name:'Chriggle Chraggle', faction:'frog', look:'chriggle', cls:'giftgiver', lv:3, stars:3, stats:{mhp:25,atk:13,def:5,spd:6,skl:10,mov:5},   // December banner only
                 retort:'Ho ho ho. Oh dear. Oh dear, oh dear. You\'re on the list.',
                 intro:{title:'The First Gift-Bringer', text:'The festive gift-giving was Chriggle Chraggle\'s idea, centuries ago, and the whole royal family is descended from him. He won\'t say how he is still alive. Every December he arrives with a sack and the Naughty List, which unrolls out of the tent and keeps going. His favourite job of the year is moving names from naughty to nice.'}},
+  jiggle:      {name:'Jiggle Jaggle', faction:'frog', look:'jiggle', cls:'reveller', lv:3, stars:3, stats:{mhp:27,atk:8,def:5,spd:3,skl:7,mov:4},   // New Year banner only
+                retort:'Must we? I was having such a nice evening.',
+                intro:{title:'Uncle to the Prince', text:'Jiggle Jaggle is Tiggle\'s uncle on his mother\'s side, and the Lily Court\'s most reliable guest: in fifty years he has not missed a ball, a feast or a christening. Talk of war or politics bores him, and he leaves the room when either comes up. He learned to mend from a lifetime of split seams on the dance floor, and he is a better healer than he lets on.'}},
   // Chapter Four: the Friggliarchy's ★★★ from the tournament (Champions of the Lists banner, after F4-7)
   tilly:       {name:'Tilly Tealbottom', faction:'frog', look:'tilly', cls:'jouster', lv:9, stars:3, stats:{mhp:25,atk:13,def:7,spd:9,skl:10,mov:7},   // art/tilly-*.png
                 retort:'Tally-ho, darling! Do come closer.',
@@ -405,7 +410,7 @@ const STAGE_SIZE = {
 // pose includes the whole horse.
 // A key also matches every art key that starts with it (black covers blackaxe, blackelitered…), the longest match winning.
 // Fraggle's Black Guard: the tall plume takes up much of the picture, so the frog inside reads small.
-const BATTLE_SIZE = {bigglerose: 1.3, tilly: 1.25, black: 1.15};
+const BATTLE_SIZE = {bigglerose: 1.3, tilly: 1.25, black: 1.15, jiggle: 1.15};
 const battleSize = k => { let best = ''; for (const p in BATTLE_SIZE) if (k?.startsWith(p) && p.length > best.length) best = p; return best ? BATTLE_SIZE[best] : 1; };
 
 // How front-portrait art is framed in the small panel and in dialogue, per art key (character + outfit).
@@ -445,6 +450,7 @@ const ART_CROP = {
   ducky:    {panel: ['175% auto', '45% 5%'], talk: ['150% auto', '45% 3%']},
   tandy:    {panel: ['150% auto', '40% 4%'], talk: ['125% auto', '40% 3%']},   // two heads: pull back to fit both   // the hammer is wide: pull back to fit both eyes
   aurora:   {panel: ['165% auto', '50% 6%'], talk: ['130% auto', '50% 4%']},   // the Governess: her crown sits high
+  jiggle:   {panel: ['185% auto', '40% 4%'], talk: ['140% auto', '40% 3%']},   // his hat and plume sit high
   chriggle: {panel: ['170% auto', '42% 5%'], talk: ['132% auto', '42% 3%']},
   fragglejr: {panel: ['150% auto', '62% 0%'], talk: ['125% auto', '60% 0%']},   // own portrait; battle sprite and map icon are his father's
   willow:   {panel: ['215% auto', '44% 2%'], talk: ['160% auto', '44% 1%']},

@@ -201,15 +201,16 @@ GACHA_ARMY.frog.troops.elves = {stars: [1, 2], generic: ['xblade', 'xaxe', 'xpik
   names: ['Jingle', 'Tinsel', 'Sprout', 'Holly', 'Pudding', 'Bauble', 'Sleet', 'Cracker', 'Nutmeg', 'Figgy', 'Wassail', 'Snowdrop', 'Mince', 'Clove', 'Ivy']};
 // ---------- January banner (paid with Chimes) ----------
 // Raepublic: Willow's Starlight Scholar (attire only, as on Across the Stream); the ★ and ★★ are Republic soldiers.
-// Friggliarchy: Tiggle's Life of the Party (attire only); the ★ and ★★ are the Court's own frog soldiers.
+// Friggliarchy: Tiggle's Life of the Party (attire) and Jiggle Jaggle, Tiggle's uncle (a new ★★★, this banner only);
+// the ★ and ★★ are the Court's own frog soldiers.
 GACHA_ARMY.rae.banners.push({id: 'rae-newyear', name: 'Wishes on the First Star', kind: 'featured', event: 'newyear', currency: 'gifts',
   featured: [], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
   tease: "A folded paper star tied to a bell-rope, with a wish written inside and then carefully crossed out.",
   blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. The ★ and ★★ are Republic soldiers."});
 GACHA_ARMY.frog.banners.push({id: 'frog-newyear', name: 'The Midnight Ball', kind: 'featured', event: 'newyear', currency: 'gifts',
-  featured: [], attires: ['tiggleParty'], bg: 'court',
+  featured: [], pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
   tease: "An invitation on thick cream card, edged in gold leaf, to the Lily Court's New Year Ball. The Prince's attendance is required.",
-  blurb: "January only, paid with Frog Chimes from The War Camp Bells. The Lily Court sees the old year out with a ball, and the Prince is expected to dance. This year Tiggle dances until three in the morning. Featuring Life of the Party: Tiggle in sequins and a party hat. Each time he defeats an enemy, the allies around him recover. The ★ and ★★ are the Court's own frog soldiers."});
+  blurb: "January only, paid with Frog Chimes from The War Camp Bells. The Lily Court sees the old year out with a ball, and the Prince is expected to dance. This year Tiggle dances until three in the morning. Featuring Life of the Party: Tiggle in sequins and a party hat. Each time he defeats an enemy, the allies around him recover. Also featuring Jiggle Jaggle, Tiggle's uncle, who has come to the war camp because he heard there would be a ball. He is a healer, and enemies leave him alone while they have anyone else to attack. The ★ and ★★ are the Court's own frog soldiers."});
 // a banner's seasonal look (its event's), or null
 const bannerLook = b => (b?.event && EVENTS[b.event]?.look) || null;
 // what a banner is paid with: {key in the army's gacha state, name, one, seal, tease}
