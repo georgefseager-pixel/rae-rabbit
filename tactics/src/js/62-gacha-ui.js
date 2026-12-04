@@ -8,7 +8,7 @@ const attireEnt = id => { const a = ATTIRES[id], c = CHARACTERS[a.char]; return 
 // Figures whose portrait art is drawn larger than the rest: shrink them on the banner poster so they stand in scale.
 const POSTER_SIZE = {fragglejr: .78};
 function bannerArt(ck, b){
-  const keys = b.featured || b.pool || GACHA_ARMY[ck].rares;
+  const keys = [...new Set([...(b.featured || []), ...bannerPool(b)])];   // featured first, then the rest of the banner's own ★★★
   const items = [...keys.map(k => ({ent: k, look: CHARACTERS[k].look || k, name: CHARACTERS[k].name, cls: CHARACTERS[k].cls})),
                  ...(b.attires || []).map(id => ({ent: attireEnt(id), look: attireEnt(id).look, name: ATTIRES[id].name, cls: attireEnt(id).cls, sub: `${charName(ATTIRES[id].char)} · attire`}))];
   const figs = items.map((x, i) => {

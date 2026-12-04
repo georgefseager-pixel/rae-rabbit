@@ -10483,11 +10483,11 @@ GACHA_ARMY.frog.troops.elves = {stars: [1, 2], generic: ['xblade', 'xaxe', 'xpik
 // Friggliarchy: Tiggle's Life of the Party (attire) and Jiggle Jaggle, Tiggle's uncle (a new ★★★, this banner only);
 // the ★ and ★★ are the Court's own frog soldiers.
 GACHA_ARMY.rae.banners.push({id: 'rae-newyear', name: 'Wishes on the First Star', kind: 'featured', event: 'newyear', currency: 'gifts',
-  featured: [], pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
+  pool: ['carrotcake'], attires: ['willowStarlight'], bg: 'yard', troops: 'republic',
   tease: "A folded paper star tied to a bell-rope, with a wish written inside and then carefully crossed out.",
   blurb: "January only, paid with Rabbit Chimes from The Shift Bells. On the first clear night of the year, Willow takes her star charts up the old watch-post, wearing a cloak she has been embroidering since autumn. Featuring Starlight Scholar: Willow under the New Year stars. Each spell that hits brings a shooting star down beside her target, striking the enemies around it. Also featuring Mr Carrot Cake, a rabbit who dresses and speaks like a frog lord and has come to the Republic for the New Year to teach it some manners. He is an archer, and an enemy he hits is told off: it deals 2 less damage until the end of its next turn. The ★ and ★★ are Republic soldiers."});
 GACHA_ARMY.frog.banners.push({id: 'frog-newyear', name: 'The Midnight Ball', kind: 'featured', event: 'newyear', currency: 'gifts',
-  featured: [], pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
+  pool: ['jiggle'], attires: ['tiggleParty'], bg: 'court',
   tease: "An invitation on thick cream card, edged in gold leaf, to the Lily Court's New Year Ball. The Prince's attendance is required.",
   blurb: "January only, paid with Frog Chimes from The War Camp Bells. The Lily Court sees the old year out with a ball, and the Prince is expected to dance. This year Tiggle dances until three in the morning. Featuring Life of the Party: Tiggle in sequins and a party hat. Each time he defeats an enemy, the allies around him recover. Also featuring Jiggle Jaggle, Tiggle's uncle, who has come to the war camp because he heard there would be a ball. He is a healer, and enemies leave him alone while they have anyone else to attack. The ★ and ★★ are the Court's own frog soldiers."});
 // a banner's seasonal look (its event's), or null
@@ -12932,7 +12932,7 @@ const attireEnt = id => { const a = ATTIRES[id], c = CHARACTERS[a.char]; return 
 // Figures whose portrait art is drawn larger than the rest: shrink them on the banner poster so they stand in scale.
 const POSTER_SIZE = {fragglejr: .78};
 function bannerArt(ck, b){
-  const keys = b.featured || b.pool || GACHA_ARMY[ck].rares;
+  const keys = [...new Set([...(b.featured || []), ...bannerPool(b)])];   // featured first, then the rest of the banner's own ★★★
   const items = [...keys.map(k => ({ent: k, look: CHARACTERS[k].look || k, name: CHARACTERS[k].name, cls: CHARACTERS[k].cls})),
                  ...(b.attires || []).map(id => ({ent: attireEnt(id), look: attireEnt(id).look, name: ATTIRES[id].name, cls: attireEnt(id).cls, sub: `${charName(ATTIRES[id].char)} · attire`}))];
   const figs = items.map((x, i) => {
@@ -13814,7 +13814,7 @@ setInterval(() => {
 // screen. This file covers what that needs from inside the game: backing up and restoring the save, asking the
 // browser to keep the save safe, and noticing when a new version has been published.
 //   BUILD_ID   set by the build; tactics/web/version.json holds the newest one
-const BUILD_ID = 'e1c68e88120a';
+const BUILD_ID = '477479ef5ae3';
 const hosted = () => /^https?:$/.test(location.protocol) && !!document.querySelector('link[rel="manifest"]');
 
 // ---------- Save backup ----------
