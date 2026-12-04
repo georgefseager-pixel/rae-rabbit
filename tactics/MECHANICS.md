@@ -472,10 +472,7 @@ company (`troops` set) needs its names and blurb in `DEX_COMPANIES`.
 - **The code:** "Rae Rulez", found in Rae Rabbit: Frogpocalypse. Capitals and spaces don't matter.
 - **The reward:** the code unlocks Rae's **Frogpocalypse** attire (`raeFrogpocalypse`, art `raefrogpocalypse-*.png`).
 - **Stats:** she keeps her sword, with +1 Atk, +1 Spd and −1 Def.
-- **Frog Hunter (`froghunter`):**
-  - +2 damage against units of the frog faction;
-  - +3 HP each time she defeats one.
-  Like any ability-bearing attire, it replaces her Next to Me while worn.
+- **Frog Hunter (`froghunter`):** +3 HP each time she defeats a unit of the frog faction. (It was +2 damage against frogs as well, which was too strong on a route that is mostly frogs.) Like any ability-bearing attire, it replaces her Next to Me while worn.
 - **Where it's stored:** the code is remembered on the phone (localStorage `raepublic-codes`), not in a save slot. `grantCrossover` gives the attire to every slot's Rae when a slot is opened and on every save.
 
 ## Debug menu (`src/js/69-debug.js`)

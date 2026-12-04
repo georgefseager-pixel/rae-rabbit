@@ -186,7 +186,6 @@ function calc(a, d, ap, dp){
   if (hasAb(a, 'blood') && d.hp < d.mhp/2) atk += 2;   // Blood in the Water
   if (hasAb(a, 'grievance') && a.grudges?.has(d.id)) atk += 3;   // Every Grievance Noted
   if (hasAb(a, 'crowd')) atk += a.cheers || 0;   // Crowd Pleaser
-  if (hasAb(a, 'froghunter') && d.faction === 'frog') atk += 2;   // Frog Hunter (the Frogpocalypse attire)
   if (hasAb(d, 'cantcatch') && d.ranFar) hitB -= 25;
   if (d.offbal) hitB += 20;   // Off Balance (Tilly's Do Come Closer): −20 Avoid
   return {
